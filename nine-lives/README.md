@@ -4,6 +4,8 @@
 
 ## Watch
 
+https://github.com/user-attachments/assets/2b1ca201-b9fc-46e3-99a2-cca0fed7c0d6
+
 [Download Nine Lives](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4) (50 seconds, 1920 × 1080, 30 fps). The release uses the revised running animation.
 
 The rooftop, branch and street runs use `src/cinema/gallop.mjs`. A full rebuild uses the updated gait and writes the standard filenames `Sunny-Studio-Nine-Lives.mp4` and `Sunny-Studio-Nine-Lives-share.mp4`. Keep a copy of those files before rebuilding if you want to retain the earlier cut.

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/sunnyparihar369/sunny-studio/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> &nbsp;·&nbsp;
   <a href="#make-your-first-cut">Quick start</a> &nbsp;·&nbsp;
-  <a href="https://github.com/sunnyparihar369/sunny-studio/releases/tag/v0.1.0-beta.1">Launch films</a> &nbsp;·&nbsp;
+  <a href="#made-in-sunny">Watch trailers</a> &nbsp;·&nbsp;
   <a href="docs/studio.md">Studio guide</a> &nbsp;·&nbsp;
   <a href="https://buymeacoffee.com/sunnyparihar369">☕ Buy me a coffee</a>
 </p>
@@ -14,29 +14,19 @@
 
 ## Made in Sunny
 
-<table>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4"><img width="100%" src="docs/media/nine-lives.gif" alt="A cat racing through a rainy city" /></a>
-      <br /><strong>Nine Lives</strong><br />
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4">50s MP4</a> · <a href="src/cinema/gallop.mjs">Cat rig</a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4"><img width="100%" src="docs/media/follow-the-light.gif" alt="A luminous jellyfish turning from blue to gold" /></a>
-      <br /><strong>Follow the Light</strong><br />
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4">56s MP4</a> · <a href="src/cinema/light.mjs">Scenes</a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4"><img width="100%" src="docs/media/arc-55.gif" alt="Glass and mechanics separating inside a 3D lens" /></a>
-      <br /><strong>ARC 55</strong><br />
-      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4">10.5s MP4</a> · <a href="studio/arc55.shot.txt">3D shot</a>
-    </td>
-  </tr>
-</table>
+### Nine Lives
 
-Chase a ball of yarn through nine illustrated worlds. Follow a sunrise from orbit to the deep sea. Watch a prime lens come apart, piece by piece.
+A black cat chases a ball of yarn through nine illustrated worlds. **50 seconds** · [Remix the chase](nine-lives/README.md) · [Cat rig](src/cinema/gallop.mjs)
 
-Select a preview to download the film with sound. Each film uses hand-authored animation programs rendered with Sunny. You can edit the nine-scene chase, the orbit and jellyfish sequences, and the complete lens shot in the studio.
+https://github.com/user-attachments/assets/2b1ca201-b9fc-46e3-99a2-cca0fed7c0d6
+
+### Follow the Light
+
+Follow a sunrise from orbit to the deep sea. **56 seconds** · [Remix the shots](launch/README.md) · [Scene code](src/cinema/light.mjs)
+
+https://github.com/user-attachments/assets/bb9bd088-352e-4198-ab6f-1a44e858a645
+
+Both trailers use hand-authored animation programs rendered with Sunny. The templates include the nine-scene chase, the orbit and the jellyfish. The [1080p downloads](https://github.com/sunnyparihar369/sunny-studio/releases/tag/v0.1.0-beta.1) include the full edits with sound.
 
 ## Make your first cut
 

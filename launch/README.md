@@ -1,5 +1,7 @@
 # Sunny Studio • Follow the Light
 
+https://github.com/user-attachments/assets/bb9bd088-352e-4198-ab6f-1a44e858a645
+
 [Download Follow the Light](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4) (56 seconds, 1920 × 1080, 30 fps). The [treatment](PLAN.md) describes the launch cut. It contains an original instrumental score, stereo effects and no narration.
 
 ## Open the two new shots
