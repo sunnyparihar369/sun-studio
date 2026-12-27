@@ -14,11 +14,29 @@
 
 ## Made in Sunny
 
-| [![A cat running through a rainy city](docs/media/nine-lives.gif)](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4) | [![A luminous jellyfish turning from blue to gold](docs/media/follow-the-light.gif)](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4) | [![The glass and mechanics of a camera lens separating in 3D](docs/media/arc-55.gif)](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4) |
-| :--- | :--- | :--- |
-| **Nine Lives** · 50s<br>A cat, a runaway ball of yarn and nine illustrated worlds.<br>[Watch MP4](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4) · [Explore the rig](src/cinema/gallop.mjs) | **Follow the Light** · 56s<br>Trace a sunrise from orbit to the deep sea.<br>[Watch MP4](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4) · [Explore the scenes](src/cinema/light.mjs) | **ARC 55** · 10.5s<br>Open an iris and pull a prime lens apart, piece by piece.<br>[Watch MP4](https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4) · [Explore the shot](studio/arc55.shot.txt) |
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4"><img width="100%" src="docs/media/nine-lives.gif" alt="A cat racing through a rainy city" /></a>
+      <br /><strong>Nine Lives</strong><br />
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Nine-Lives.mp4">50s MP4</a> · <a href="src/cinema/gallop.mjs">Cat rig</a>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4"><img width="100%" src="docs/media/follow-the-light.gif" alt="A luminous jellyfish turning from blue to gold" /></a>
+      <br /><strong>Follow the Light</strong><br />
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/Follow-the-Light.mp4">56s MP4</a> · <a href="src/cinema/light.mjs">Scenes</a>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4"><img width="100%" src="docs/media/arc-55.gif" alt="Glass and mechanics separating inside a 3D lens" /></a>
+      <br /><strong>ARC 55</strong><br />
+      <a href="https://github.com/sunnyparihar369/sunny-studio/releases/download/v0.1.0-beta.1/ARC-55.mp4">10.5s MP4</a> · <a href="studio/arc55.shot.txt">3D shot</a>
+    </td>
+  </tr>
+</table>
 
-These films use hand-authored animation programs rendered with Sunny. The repository includes the nine-scene chase, the orbit and jellyfish studies, and the complete ARC 55 shot. The release includes the finished edits with sound.
+Chase a ball of yarn through nine illustrated worlds. Follow a sunrise from orbit to the deep sea. Watch a prime lens come apart, piece by piece.
+
+Select a preview to download the film with sound. Each film uses hand-authored animation programs rendered with Sunny. You can edit the nine-scene chase, the orbit and jellyfish sequences, and the complete lens shot in the studio.
 
 ## Make your first cut
 
