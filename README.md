@@ -7,7 +7,7 @@
   <a href="#make-your-first-cut">Quick start</a> &nbsp;·&nbsp;
   <a href="https://github.com/sunnyparihar369/sunny-studio/releases/tag/v0.1.0-beta.1">Launch films</a> &nbsp;·&nbsp;
   <a href="docs/studio.md">Studio guide</a> &nbsp;·&nbsp;
-  <a href="#support-sunny">Support Sunny</a>
+  <a href="https://buymeacoffee.com/sunnyparihar369">☕ Buy me a coffee</a>
 </p>
 
 **Direct an animated short, explainer or product film from your desktop.** Sunny turns a brief into a script, storyboard and editable timeline. Work with AI agents on individual scenes, bring your own voice service and export an MP4 in landscape or portrait.
@@ -90,7 +90,11 @@ Choose **12 agents** beside **Production team** to see the cast. The Illustrator
 
 ## Support Sunny
 
-If you made something with Sunny, [share a clip with the community](https://github.com/sunnyparihar369/sunny-studio/discussions). A short recording and a few words about how you made it can help the next creator.
+If Sunny helped you finish a film, a coffee helps me build new animation tools and editable examples.
+
+<a href="https://buymeacoffee.com/sunnyparihar369"><img src="docs/media/buy-me-a-coffee.svg" width="204" alt="Buy me a coffee to support Sunny Studio" /></a>
+
+[Share a clip with the community](https://github.com/sunnyparihar369/sunny-studio/discussions). A short recording and a few words about how you made it can help the next creator.
 
 You can also [contribute a scene](CONTRIBUTING.md), [report a bug](https://github.com/sunnyparihar369/sunny-studio/issues/new/choose) or star the project.
 
