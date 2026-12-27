@@ -21,7 +21,22 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run setup
-      - run: npm run check
+      - name: Check types and run tests with Windows PowerShell
+        shell: powershell
+        run: npm run check
+      - name: Check Windows account protection with a test string
+        if: failure()
+        shell: powershell
+        run: |
+          $value = ConvertTo-SecureString -AsPlainText -Force -String 'studio-ci'
+          $sealed = ConvertFrom-SecureString $value
+          $restored = ConvertTo-SecureString $sealed
+          if ([System.Net.NetworkCredential]::new('', $restored).Password -ne 'studio-ci') {
+            throw 'The runner could not round-trip a synthetic value under the current Windows profile.'
+          }
       - run: python -m compileall -q scripts
+        if: ${{ !cancelled() }}
       - run: python -m unittest discover -s scripts
+        if: ${{ !cancelled() }}
       - run: npm run smoke
+        if: ${{ !cancelled() }}
