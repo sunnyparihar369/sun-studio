@@ -1,0 +1,70 @@
+node_modules/
+public/motion/
+out/
+studio/dist/
+dist/
+.env
+.env.*
+!.env.example
+youtube-client.json
+youtube-client*.json
+instagram-client*.json
+meta-client*.json
+client_secret*.json
+public/audio/**/*.wav
+public/audio/*.mp3
+__pycache__/
+*.pyc
+.DS_Store
+.studio-tools/
+public/sfx/earshot/
+public/audio/
+public/assets/
+public/sfx/
+episodes/*
+!episodes/sample-petrol-pump.json
+public/cinema/
+.21st/
+!public/motion/
+public/motion/*
+!public/motion/.keep
+*.log
+*.tmp
+.venv/
+# Keep local publishing credentials, extra recordings and editor files private.
+.npmrc
+*.pem
+*.p12
+*.pfx
+*.key
+*.dat
+Thumbs.db
+public/foley/*
+!public/foley/arc55.wav
+# Procedural showcase
+!episodes/studio-*.json
+!public/motion/02cb0891471ab6c96d8f19765895f0de926e9eded8b4bd9d8076c1f43a3ed7e0*
+!public/motion/3547c2c1300876bdd3d2d2b8ec75fa70b921e34181c5fa9610a2e081dd8dc400*
+!public/motion/295f0f4956f2a338b05592558bb75318e8656e563b9d7764901ded8eafea6db5*
+# Explainer tracks
+!episodes/explainer-*.json
+!public/motion/141792d1782693c70ef65ba456e88df1b278d2b76b136c3f84cb4c538832a6f5*
+!public/motion/eaabb695aae4773cc2079456bab3a1b61dfd2c114d9dc1d462b96f106f5c1d26*
+!public/motion/daa00de59d7c08d638ab5d8ac211f3060e752f5946af52a6ad30d1c20913d949*
+!public/motion/b0125f633762fce84963f3479a9d7c7c6c758bdf702d3f29cfda48391d36469c*
+!public/motion/25278113a7f0813f73c0ad2a5fb6d1dfc372407960a1f4822e670b456e22aebc*
+# ARC 55
+!public/motion/0394857fd4ea089b58cae4ae42a3b4d94b7830ae71bcb1ddcc5289d635045908*
+# Follow the Light
+!public/motion/9645da947cb83407152253bda612dafa6970b69aff9b0009edd7c22561c38e28*
+!public/motion/fa66c255f4c12f2eb4c1f42638348ebff6681f65b7e66874c3d6a32425be45e5*
+# Nine Lives
+!public/motion/b2fbe48b08cf31ef94024597613a01a718b921c9f0c03b25bf6084d7797f4c6d*
+!public/motion/3bddd557552efa4b3a2c1c7125ad38a9eb3db60b09ae5e3247e7e41ebadfb7da*
+!public/motion/9e568870953673cb1bf8526b308052244175577739cbc15e9e4db5432e55956a*
+!public/motion/1854d49259382ee7865e77fe2fec84d7782410c39a8970dc0844f115944bfc77*
+!public/motion/5afcd3f9c4afce230446692bd4db8eff521fc02eaccfcae8d0fcbe637fd03a70*
+!public/motion/533144e5f5aee95107e8597774715fe51e6a6eb6885abae29de854f6ceeb0c15*
+!public/motion/4a6077491e7013067d119e5f90071cd39094163bf20c2fe3c1364153cbc4fc2a*
+!public/motion/c6205edb44e0ce0e8d13326b6b45e5fef7209aa70994702768265ff4189e2dc9*
+!public/motion/12359e3d830cadf2b07d2a71ebac60fe3b7331d4c32b211eca27f2ef4b19f949*

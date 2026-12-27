@@ -1,0 +1,117 @@
+{
+  "id": "sample-petrol-pump",
+  "title": "Sample: Petrol Pump Unit Economics",
+  "series": "Business Economics",
+  "channelHandle": "@YourFinanceHQ",
+  "fps": 30,
+  "disclaimer": "Illustrative sample figures only — replace with verified research before publishing.",
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "speechText": "आपको लगता है पेट्रोल पंप ओनर हर महीने दस लाख कमाता है? असली मैथ देख के शॉक लग जाएगा।",
+      "chapter": "Hook",
+      "type": "hook",
+      "durationSec": 4.5,
+      "narration": "Aapko lagta hai petrol pump owner har mahine 10 lakh kamata hai? Asli math dekh ke shock lag jayega.",
+      "data": {
+        "kicker": "Illustrative Sample Breakdown",
+        "headline": "Petrol Pump se asli mein",
+        "highlightText": "kitna bachta hai?",
+        "subline": "Revenue vs actual net profit after commission, staff, electricity aur losses.",
+        "bigNumber": 3500000,
+        "bigNumberPrefix": "₹",
+        "bigNumberSuffix": "+ setup",
+        "accent": "gold"
+      }
+    },
+    {
+      "id": "s02-revenue",
+      "speechText": "मान लीजिए सैंपल पंप रोज़ पाँच हज़ार लीटर पेट्रोल बेचता है। महीने का टोटल ग्रॉस कमीशन लगभग साढ़े चार लाख।",
+      "chapter": "Revenue",
+      "type": "counter",
+      "durationSec": 4.5,
+      "narration": "Maan lijiye sample pump roz 5,000 litre petrol bechta hai — mahine ka total gross commission lagbhag 4.5 lakh.",
+      "data": {
+        "label": "Estimated Monthly Gross Margin",
+        "value": 450000,
+        "prefix": "₹",
+        "sublabel": "5,000 litres/day x illustrative dealer commission (~₹3/L)",
+        "compareLabel": "Monthly Sales Volume",
+        "compareValue": "1.5 L litres",
+        "accent": "accent"
+      }
+    },
+    {
+      "id": "s03-expenses",
+      "speechText": "लेकिन ये प्रॉफिट नहीं है! स्टाफ सैलरी, बिजली, जनरेटर और इवैपोरेशन लॉस मिलाके बड़ा हिस्सा यहीं चला जाता है।",
+      "chapter": "Costs",
+      "type": "breakdown",
+      "durationSec": 5.5,
+      "narration": "Lekin ye profit nahi hai! Staff salary, bijli, generator aur evaporation loss milake bada hissa yahin chala jata hai.",
+      "data": {
+        "title": "Monthly Operating Costs (Sample)",
+        "subtitle": "Illustrative monthly expenses before tax and loan EMI",
+        "totalLabel": "Total Monthly Costs",
+        "items": [
+          { "label": "Staff Salaries", "amount": 110000, "color": "loss", "note": "8 attendants + manager" },
+          { "label": "Electricity & DG", "amount": 48000, "color": "gold", "note": "Lighting + backup" },
+          { "label": "Evaporation / Loss", "amount": 32000, "color": "accent", "note": "Handling shrinkage" },
+          { "label": "Maintenance & Misc", "amount": 25000, "color": "loss", "note": "Calibration & upkeep" }
+        ]
+      }
+    },
+    {
+      "id": "s04-waterfall",
+      "speechText": "तो साढ़े चार लाख के ग्रॉस मार्जिन से सारे खर्चे कटने के बाद, ओनर के पास असली में लगभग दो लाख पैंतीस हज़ार बचता है।",
+      "chapter": "Profit",
+      "type": "waterfall",
+      "durationSec": 6.0,
+      "narration": "Toh 4.5 lakh ke gross margin se saare expenses katne ke baad, owner ke paas asli mein lagbhag 2.35 lakh bachta hai.",
+      "data": {
+        "title": "Where Every Rupee Goes",
+        "subtitle": "Monthly unit-economics waterfall (illustrative)",
+        "unitSuffix": " / mo",
+        "steps": [
+          { "label": "Gross Margin", "amount": 450000, "note": "Before costs" },
+          { "label": "Staff", "amount": -110000 },
+          { "label": "Power & DG", "amount": -48000 },
+          { "label": "Loss & Maint.", "amount": -57000 },
+          { "label": "Net Profit", "amount": 235000, "isTotal": true, "note": "Pre-tax / EMI" }
+        ]
+      }
+    },
+    {
+      "id": "s05-compare",
+      "speechText": "मॉरल सिंपल है। हाईवे पेट्रोल पंप का गेम मार्जिन का नहीं, प्योर डेली वॉल्यूम का गेम है।",
+      "chapter": "Verdict",
+      "type": "comparison",
+      "durationSec": 5.0,
+      "narration": "Moral simple hai: highway petrol pump ka game margin ka nahi, pure daily volume ka game hai.",
+      "data": {
+        "title": "Myth vs Reality",
+        "left": {
+          "tag": "What People Think",
+          "title": "Easy Passive Cash",
+          "value": "₹10 L/mo",
+          "tone": "loss",
+          "bullets": [
+            "Assumes full ₹100 goes to owner",
+            "Ignores working capital & EMI",
+            "Ignores staff & shrinkage costs"
+          ]
+        },
+        "right": {
+          "tag": "Actual Economics",
+          "title": "High-Volume Low Margin",
+          "value": "~₹2.35 L/mo",
+          "tone": "profit",
+          "bullets": [
+            "Fixed per-litre dealer commission",
+            "Location & highway traffic rule",
+            "True wealth builds on volume"
+          ]
+        }
+      }
+    }
+  ]
+}

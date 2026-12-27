@@ -1,0 +1,52 @@
+// ARC 55  •  10.5 seconds / 315 frames. Normalized time survives retiming.
+const s=t*10.5, tall=W<H;
+const easeAt=(a,b)=>beat(a,b,s);
+const ramp=(a,b)=>clamp((s-a)/(b-a));
+let x=0,y=0,z=0,roll=0,pitch=0,yaw=0,dist,fov=25;
+let focus=.07,iris=.07,open=0,key=0,amber=0,mark=0;
+if(s<1.7){
+ // Look down the optical axis as the exposure opens.
+ const u=s/1.7;
+ yaw=mix(-.21,.05,u);pitch=mix(-.08,.065,u);roll=-.11+.22*u;
+ dist=(tall?5.9:4.51)-u*.72; x=.19-.32*u;
+ iris=.06+.81*easeAt(.26,.94)-.36*easeAt(1.21,1.47);
+ key=-1.27+1.7*u;
+}else if(s<3.3){
+ // Macro tracking pass across the distance marks and the gear teeth.
+ const u=(s-1.7)/1.6;
+ roll=-.38+.23*u; pitch=-1.4-.22*u;
+ dist=(tall?4.8:3.52)+u*.4;y=.45-.71*u;x=.21-.34*u;
+ focus=.07+.75*easeAt(1.76,2.89);
+ iris=.51;key=1.18-2.2*u;amber=.22;
+}else if(s<6.9){
+ // Detach in one axis. Follow the centre of mass while the rail opens.
+ const u=(s-3.3)/3.6;
+ const pull=easeAt(3.34,4.76),seat=easeAt(5.91,6.62);
+ open=pull-seat;
+ const drift=sin(u*PI);
+ pitch=-.32+.55*u;
+ roll=tall?-1.43+.36*u:-.23+.49*u;
+ yaw=-.68-.55*drift-.38*u+.33*seat;
+ dist=(tall?13.8:8.02)+(tall?11:6.05)*open+.15*u;
+ iris=.51+.33*drift; focus=.82-.58*seat;
+ key=-1.28+2.59*u;amber=.18+.82*open;
+}else if(s<7.9){
+ // Match cut on the front ring. Stop down, then snap back into the light.
+ const u=s-6.9;
+ yaw=.045-.084*u;pitch=-.085+.13*u;roll=.12-.22*u;
+ dist=(tall?6.72:5.75)-1.56*easeAt(6.9,7.87);
+ focus=.24;iris=.51-.49*easeAt(7.09,7.46)+.68*easeAt(7.56,7.79);
+ key=1.07-2.34*u;
+}else{
+ // Settle into the pack shot with space for the engraved name.
+ const u=ramp(7.9,10.5),lock=easeAt(7.9,9.07);
+ pitch=-.37+.08*u;yaw=-1.12+.37*lock+.025*u;roll=.09-.19*u;
+ x=tall?0:1.12+.12*lock;y=tall?.95:.02;
+ dist=(tall?14.6:8.25)-.69*lock-.26*u;
+ focus=.24-.2*lock;iris=.7+.17*lock;
+ key=-.83+1.27*u;mark=easeAt(8.07,8.8);
+}
+camera(0,0,dist,0,0,0,fov);
+begin(x,y,z,0,0,roll);begin(0,0,0,pitch,yaw,0);
+cineLens(focus,iris,open,key,amber,mark);
+end();end();

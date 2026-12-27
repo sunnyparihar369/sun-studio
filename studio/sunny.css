@@ -1,0 +1,209 @@
+/* Sunny Studio shell */
+body{--bg:#101114;--panel:#17181c;--border:#2c2e34;--sub:#a3a7b3;--accent:#ffc354;--head:66px;--gutter:clamp(12px,1.28vw,22px);color-scheme:dark}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary,.primary:hover:not(:disabled){background:var(--accent);color:#251803;font-weight:750}
+.primary:hover:not(:disabled){background:#ffda83}
+header.studioHead{height:var(--head);padding:0 var(--gutter);gap:clamp(9px,1.6vw,25px);background:#16171b;flex-wrap:nowrap}
+.studioHead .brand{font-weight:850;letter-spacing:-.85px;font-size:20px;gap:4px;white-space:nowrap}
+.brand img{width:35px;height:35px;margin-right:5px}
+.brand em{color:#f3f4f5;font-weight:520}
+.studioTools{display:flex;align-items:center;gap:6px;border-left:1px solid #36373d;padding-left:var(--gutter)}
+.studioTools>button,.studioHead .actions>button,.studioHead .switchMode button{font-size:12px;gap:7px}
+.studioTools>button{height:36px;padding:0 10px;color:#e0e2e9;flex:none;margin:0;background:#202126;border:1px solid #32333a;width:auto}
+.studioTools .providerLink span,.studioTools .accountCount{color:#ffd380;font:600 11px 'Plus Jakarta Sans Variable';margin-left:1px}
+.studioTools .accountCount{border-radius:5px;padding:1px 5px;color:#82e2b4;background:#233931}
+.studioTools button svg.lucide{width:15px;color:#a4a6ae}
+.network{width:19px;height:19px;flex-shrink:0}
+.studioHead .switchMode{margin-left:auto;width:auto;flex-shrink:0}
+.studioHead .actions{gap:6px;margin-left:0;flex-shrink:0}
+.studioHead .actions button{padding:0 12px;height:36px}
+.switchMode button.on,.workspaceNav button.on,.agency .choice.chosen{background:#39301e;color:#ffcf73}
+.workspaceNav{display:none}
+main{height:calc(100dvh - var(--head));grid-template-columns:clamp(205px,18vw,300px) minmax(0,1fr) clamp(286px,23.2vw,370px)}
+main .library,main .crew{padding-inline:var(--gutter)}
+.library .bar,.crew>.bar{min-height:clamp(40px,6.4dvh,60px)}
+.library .bar b,.crew>.bar b{font-size:14px}
+.library .bar b svg,.crew>.bar svg{color:#c0c2cc}
+.library .styles button{margin-bottom:10px;border-radius:9px}
+.library .styles button.chosen i{color:#241702}
+.library .search{min-height:35px}
+.library .credit{padding:10px 0}
+.viewbar{min-height:64px}
+.projectInfo{flex:1;min-width:0}
+.projectInfo .project{margin:0;display:flex;max-width:100%;padding:1px 0 3px;border:none;color:#f2f2f5;gap:7px;font-size:14px;letter-spacing:-.23px;font-weight:700}
+.projectInfo .project span{overflow:hidden;text-overflow:ellipsis}
+.projectInfo .project svg{width:14px}
+.projectDetails{font-size:11px;display:flex;align-items:center;gap:8px;color:#bdbfc8}
+.projectDetails .dot{width:6px;height:6px;background:#77dfb2}
+.projectDetails .running{background:var(--accent)}
+.projectDetails .failed{background:#ff826b}
+.viewbar .projectSetup{color:#c2c4cb}
+.viewbar .ratio{margin:0;flex-shrink:0}
+.viewer{background:radial-gradient(#23252a .8px,transparent .85px) 0 0/16px 16px,#101115}
+.timeline .sceneBtn,.crew .editLaunch{color:#ffcc70;border:1px solid #54442c;background:#2d271d}
+.crew .editLaunch small{color:#cfc1a9;white-space:nowrap}
+.crew .editLaunch{padding:10px 11px;border-radius:9px;margin:0 0 8px}
+.crew>.tabs{flex-shrink:0;margin-bottom:10px}
+.crew>.extras{margin:0 0 6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.crew>.extras button{gap:8px;flex-direction:row;align-items:center;justify-content:flex-start;padding:11px 9px;overflow:hidden}
+.crew>.extras button div{min-width:0}
+.crew>.extras button>svg{display:none}
+/* The team shares only the height left after controls. Shrink the rows before hiding detail. */
+.crew .jobs:not(.expanded){display:grid;grid-template-rows:repeat(8,minmax(24px,1fr));container-type:size}
+.crew .jobs:not(.expanded) .agent{padding:0 2px;gap:10px;line-height:1.3}
+.crew .jobs .agent strong{font-size:12.5px;font-weight:670}
+.crew .jobs .agent span{margin-top:2px;color:#a8acb8;font-size:11px}
+.crew .jobs .agent.working span,.crew .agent.working>svg{color:var(--accent)}
+.crew .jobs .agent.failed span{color:#ff988a}
+.crew .agent.done>svg{color:#7fdeb8}
+.crew .agent:last-child{border-bottom:0}
+.crew .summary{flex-shrink:0;gap:6px;padding:10px 0 12px;border-top:1px solid var(--border);max-height:26dvh;overflow-y:auto;scrollbar-width:thin}
+.crew .summary:empty{display:none}
+.crew .summary button,.crew .summary a.primary{min-height:36px;padding:8px 10px;font-size:12px}
+.crew .summary .wide{padding-inline:1px}
+@container (max-height:380px){
+ .crew .jobs .agent span{font-size:10.5px}
+}
+@container (max-height:344px){
+ .crew .jobs .agent span{display:none}
+ .crew .jobs .agent.working strong{color:var(--accent)}
+}
+@container (max-height:255px){
+ .crew .jobs .agent strong{font-size:12px}
+}
+@media(min-width:841px) and (max-height:720px){
+ body{--head:57px}
+ .crew>.tabs{margin-bottom:6px}
+ .crew>.tabs button{height:25px}
+ .crew>.editLaunch{padding:7px 10px;margin-bottom:6px}
+ .crew>.extras button{padding:8px}
+ .crew .summary{gap:3px;padding:5px 0 6px}
+ .crew .summary button,.crew .summary a.primary{min-height:32px;padding-block:6px}
+ .viewbar{min-height:55px}
+ .transport{height:48px}
+ .timeline{padding-bottom:12px}
+ .timeline .bar{min-height:41px}
+ .clips button{height:41px}
+}
+@media(min-width:841px) and (max-height:630px){
+ .crew .extras span,.crew .editLaunch small{display:none}
+ .crew .extras button{padding:8px}
+ .crew>.bar,.library>.bar{min-height:35px}
+ .timeline .audio div{line-height:20px}
+ .timeline .clips button{height:29px}
+ .timeline .clips code{display:none}
+ .labels{gap:16px}
+ .crew .summary{max-height:20dvh}
+}
+@media(max-width:1230px){
+ .studioTools .providerLink span,.studioHead .actions button span{display:none}
+ .studioHead .actions>button,.studioTools>button{padding-inline:8px}
+ header.studioHead{gap:10px}
+ .studioHead .switchMode button{padding:6px 8px}
+}
+@media(min-width:841px) and (max-width:1060px){
+ .studioHead .switchMode svg,.studioTools>button:not(.providerLink)>.lucide,.studioTools .accountCount{display:none}
+ .studioHead .brand{font-size:17px}
+ .studioHead .brand img{width:30px;height:30px}
+ .studioTools{gap:2px;padding-left:5px}
+ .studioTools>button,.studioHead .actions>button,.studioHead .switchMode button{font-size:11px;gap:5px;padding-inline:6px}
+ .studioHead .actions{gap:1px}
+ main:not(.editing){grid-template-columns:180px minmax(0,1fr) 264px}
+ .crew .extras button{gap:6px;padding-inline:6px}
+ .timeline .bar{gap:6px}
+ .timeline .bar small{display:none}
+}
+@media(max-width:930px) and (min-width:841px){
+ .studioHead .actions button>svg{display:none}
+ .studioHead .actions button[title]>svg{display:block}
+ .studioHead .brand em{display:none}
+ .studioHead .brand{font-size:16px}
+}
+@media(max-width:840px){
+ body{--head:98px}
+ header.studioHead{flex-wrap:wrap;align-content:center;gap:7px 10px;height:auto;min-height:var(--head);padding:9px 12px}
+ .studioHead .brand{font-size:17px}
+ .brand img{width:29px;height:29px;margin-right:2px}
+ .studioHead .actions{margin-left:auto;order:1}
+ .studioHead .actions>button{padding:0 8px;height:32px;font-size:11px}
+ .studioHead .switchMode{order:2;margin-left:0;width:auto}
+ .studioTools{order:3;padding:0;border:0;flex:1}
+ .studioTools button{flex:1;font-size:11px;gap:5px;padding:0 7px;height:33px}
+ .studioTools .accountCount,.studioTools button:not(.providerLink)>.lucide{display:none}
+ .workspaceNav{display:flex;border-block:1px solid var(--border);padding:4px 12px;gap:6px;background:#17181c}
+ .workspaceNav button{flex:1;font-size:12px;gap:5px;padding:6px}
+ .workspaceNav button svg{width:14px}
+ main:not(.editing){height:calc(100dvh - var(--head) - 43px);min-height:502px}
+ main:not(.editing):not([data-workspace="Styles"]) .library,main:not(.editing):not([data-workspace="Team"]) .crew,main:not(.editing):not([data-workspace="Preview"])>section{display:none}
+ main:not(.editing)>section,main:not(.editing) .crew,main:not(.editing) .library{height:100%;min-height:0}
+ main:not(.editing) .library{display:flex}
+ main:not(.editing) .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:10px}
+ main:not(.editing) .styles button{height:auto;margin:0}
+ main.editing{height:auto}
+ .crew .editLaunch,.crew .extras button{padding:8px}
+ .crew .summary{padding:7px 0}
+ .viewbar{min-height:58px}
+ .viewbar .project{font-size:12px}
+ .timeline .bar small{display:none}
+ .timeline .bar{gap:6px}
+ .projectSetup{padding-inline:4px}
+}
+@media(max-width:670px){
+ body{--head:132px}
+ .studioHead .switchMode,.studioTools{width:100%;flex-basis:100%}
+ .studioHead .switchMode{order:3}
+ .studioTools{order:2}
+ .studioHead .switchMode button{font-size:11px;padding:4px}
+ .studioHead .actions{gap:2px}
+ .studioHead .actions button.outline>svg{display:none}
+ .studioTools>button{padding:0 3px}
+ .studioTools .providerLink{flex:1.2}
+ .studioTools .network{width:16px}
+ .agency.large,.agency{padding-inline:15px}
+}
+@media(max-width:460px){
+ .studioHead .brand{font-size:15px}
+ .studioHead .brand img{width:26px}
+ .studioHead .actions button{padding-inline:6px}
+ .viewbar .cut{max-width:35vw}
+ .viewbar .ratio button{padding-inline:4px}
+}
+@media(max-width:840px) and (max-height:720px){
+ .crew .extras span,.crew .editLaunch small{display:none}
+ .crew .summary{padding:4px 0}
+ .crew .bar{min-height:36px}
+}
+.channelHub{font-weight:500;line-height:1.5}
+.channelHub .channelCard{padding:16px;background:#141518;border:1px solid #35363e;border-radius:13px;margin-top:12px;display:block}
+.channelHub .channelHeading,.linkedAccount,.channelActions,.appSetup h2,.redirectLine,.vaultNote,.channelsLink{display:flex;gap:10px;align-items:center}
+.channelHub .channelHeading .network{width:31px;height:31px}
+.channelHub .channelHeading strong{font-size:15px}
+.channelHub .channelHeading small,.linkedAccount small{display:block;font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.channelHub .linked{display:flex;align-items:center;gap:4px;color:#8ee4ba;margin-left:auto;font-size:11px;font-weight:650}
+.channelHub .linked svg{width:14px}
+.channelHub .linkedAccount{margin-top:12px;padding:10px 0 0;border-top:1px solid var(--border)}
+.linkedAccount>div{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.linkedAccount button{font-size:11px;padding-inline:4px}
+.linkedAccount .disconnect{color:#ff9282}
+.channelHub .channelActions{margin-top:14px;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.channelActions button,.channelHub .primary{font-size:12px;padding:9px 12px}
+.channelActions button svg{width:15px}
+.appSetup ol{padding-left:18px;color:#cbcdd6;font-size:12px}
+.appSetup li{margin:10px 0;padding-left:4px}
+.appSetup a,.redirectLine button{color:#ffd07b}
+.appSetup svg.lucide{width:14px;height:14px;vertical-align:middle}
+.channelHub .jsonLoad{position:relative;border:1px dashed #6d624c;padding:14px;display:flex;align-items:center;justify-content:center;color:var(--accent);cursor:pointer;background:#29251d;border-radius:9px}
+.jsonLoad input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.redirectLine{background:#101115;padding:8px 10px;border-radius:8px}
+.redirectLine code{overflow-wrap:anywhere}
+.redirectLine button{margin-left:auto}
+.channelHub summary{cursor:pointer;font-size:12px}
+.appSetup .vaultNote{font-size:11px}
+.channelsLink{font-size:12px;background:#23252a;width:100%;justify-content:flex-start;padding:11px 12px;margin:8px 0}
+.channelsLink svg:last-child{margin-left:auto}
+@media(max-width:480px){
+ .channelHub .channelCard{padding:12px}
+ .channelHub .channelActions button{font-size:11px;padding:9px}
+ .channelHub .linked{font-size:10px}
+ .channelHeading small{max-width:140px}
+}

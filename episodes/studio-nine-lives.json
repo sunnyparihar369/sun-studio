@@ -1,0 +1,552 @@
+{
+  "id": "nine-lives",
+  "title": "Nine Lives",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "life1",
+      "chapter": "Wake up",
+      "type": "hook",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "Something just moved.",
+      "transition": "cut",
+      "data": {
+        "headline": "Wake up"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Something just moved.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Wake up",
+        "focus": "Wake up",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/b2fbe48b08cf31ef94024597613a01a718b921c9f0c03b25bf6084d7797f4c6d.png"
+      },
+      "motionCode": {
+        "code": "nineLives(1, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / midcentury-toon",
+        "hash": "b2fbe48b08cf31ef94024597613a01a718b921c9f0c03b25bf6084d7797f4c6d",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life2",
+      "chapter": "Rooftops",
+      "type": "scene",
+      "durationSec": 3.3333333333333335,
+      "cleanPlate": true,
+      "narration": "There it goes, across the rooftops.",
+      "transition": "cut",
+      "data": {
+        "headline": "Rooftops"
+      },
+      "film": {
+        "number": 1,
+        "beat": "There it goes, across the rooftops.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Rooftops",
+        "focus": "Rooftops",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/3bddd557552efa4b3a2c1c7125ad38a9eb3db60b09ae5e3247e7e41ebadfb7da.png"
+      },
+      "motionCode": {
+        "code": "nineLives(2, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / risograph",
+        "hash": "3bddd557552efa4b3a2c1c7125ad38a9eb3db60b09ae5e3247e7e41ebadfb7da",
+        "frames": 100,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            14,
+            28,
+            42,
+            50,
+            57,
+            71,
+            85,
+            99
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life3",
+      "chapter": "Leap",
+      "type": "scene",
+      "durationSec": 3.3333333333333335,
+      "cleanPlate": true,
+      "narration": "A paw, a glance, a leap.",
+      "transition": "cut",
+      "data": {
+        "headline": "Leap"
+      },
+      "film": {
+        "number": 1,
+        "beat": "A paw, a glance, a leap.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Leap",
+        "focus": "Leap",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/9e568870953673cb1bf8526b308052244175577739cbc15e9e4db5432e55956a.png"
+      },
+      "motionCode": {
+        "code": "nineLives(3, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / manga-panels",
+        "hash": "9e568870953673cb1bf8526b308052244175577739cbc15e9e4db5432e55956a",
+        "frames": 100,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            14,
+            28,
+            42,
+            50,
+            57,
+            71,
+            85,
+            99
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life4",
+      "chapter": "Bounce",
+      "type": "scene",
+      "durationSec": 3.3333333333333335,
+      "cleanPlate": true,
+      "narration": "One bounce sends the ball through the roof.",
+      "transition": "cut",
+      "data": {
+        "headline": "Bounce"
+      },
+      "film": {
+        "number": 1,
+        "beat": "One bounce sends the ball through the roof.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Bounce",
+        "focus": "Bounce",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/1854d49259382ee7865e77fe2fec84d7782410c39a8970dc0844f115944bfc77.png"
+      },
+      "motionCode": {
+        "code": "nineLives(4, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / pop-art",
+        "hash": "1854d49259382ee7865e77fe2fec84d7782410c39a8970dc0844f115944bfc77",
+        "frames": 100,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            14,
+            28,
+            42,
+            50,
+            57,
+            71,
+            85,
+            99
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life5",
+      "chapter": "Prism",
+      "type": "scene",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "Every pane catches a little red.",
+      "transition": "cut",
+      "data": {
+        "headline": "Prism"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Every pane catches a little red.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Prism",
+        "focus": "Prism",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/5afcd3f9c4afce230446692bd4db8eff521fc02eaccfcae8d0fcbe637fd03a70.png"
+      },
+      "motionCode": {
+        "code": "nineLives(5, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / stained-glass",
+        "hash": "5afcd3f9c4afce230446692bd4db8eff521fc02eaccfcae8d0fcbe637fd03a70",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life6",
+      "chapter": "Uphill",
+      "type": "scene",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "Since when does a ball roll uphill?",
+      "transition": "cut",
+      "data": {
+        "headline": "Uphill"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Since when does a ball roll uphill?",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Uphill",
+        "focus": "Uphill",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/533144e5f5aee95107e8597774715fe51e6a6eb6885abae29de854f6ceeb0c15.png"
+      },
+      "motionCode": {
+        "code": "nineLives(6, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / paper-lantern",
+        "hash": "533144e5f5aee95107e8597774715fe51e6a6eb6885abae29de854f6ceeb0c15",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life7",
+      "chapter": "Downpour",
+      "type": "scene",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "Someone must be pulling the string.",
+      "transition": "cut",
+      "data": {
+        "headline": "Downpour"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Someone must be pulling the string.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Downpour",
+        "focus": "Downpour",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/4a6077491e7013067d119e5f90071cd39094163bf20c2fe3c1364153cbc4fc2a.png"
+      },
+      "motionCode": {
+        "code": "nineLives(7, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / cel-anime-80s",
+        "hash": "4a6077491e7013067d119e5f90071cd39094163bf20c2fe3c1364153cbc4fc2a",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life8",
+      "chapter": "Midnight",
+      "type": "scene",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "One more second.",
+      "transition": "cut",
+      "data": {
+        "headline": "Midnight"
+      },
+      "film": {
+        "number": 1,
+        "beat": "One more second.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Midnight",
+        "focus": "Midnight",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/c6205edb44e0ce0e8d13326b6b45e5fef7209aa70994702768265ff4189e2dc9.png"
+      },
+      "motionCode": {
+        "code": "nineLives(8, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / art-deco",
+        "hash": "c6205edb44e0ce0e8d13326b6b45e5fef7209aa70994702768265ff4189e2dc9",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "life9",
+      "chapter": "The other end",
+      "type": "outro",
+      "durationSec": 5,
+      "cleanPlate": true,
+      "narration": "At the other end, a kitten.",
+      "transition": "cut",
+      "data": {
+        "headline": "The other end"
+      },
+      "film": {
+        "number": 1,
+        "beat": "At the other end, a kitten.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "The other end",
+        "focus": "The other end",
+        "background": "#131322",
+        "face": "sans",
+        "ink": "#fff8dc",
+        "accent": "#f83228",
+        "motion": "custom",
+        "image": "/motion/12359e3d830cadf2b07d2a71ebac60fe3b7331d4c32b211eca27f2ef4b19f949.png"
+      },
+      "motionCode": {
+        "code": "nineLives(9, t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Nine Lives / crayon-book",
+        "hash": "12359e3d830cadf2b07d2a71ebac60fe3b7331d4c32b211eca27f2ef4b19f949",
+        "frames": 150,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            32,
+            43,
+            64,
+            85,
+            106,
+            128,
+            149
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "arc55",
+  "title": "ARC 55 | Sunny Optics",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "prime",
+      "chapter": "ARC 55",
+      "type": "hook",
+      "durationSec": 10.5,
+      "cleanPlate": true,
+      "narration": "Eleven blades. A fifty-five millimeter prime.",
+      "transition": "cut",
+      "data": {
+        "headline": "ARC 55"
+      },
+      "sfx": [
+        {
+          "atSec": 0,
+          "volume": 0.87,
+          "file": "foley/arc55.wav",
+          "effect": "mechanics"
+        }
+      ],
+      "film": {
+        "number": 1,
+        "beat": "Open the iris, pull focus and separate the optical assembly.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "ARC 55",
+        "focus": "Sunny Optics",
+        "background": "#070910",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ff591d",
+        "motion": "custom",
+        "image": "/motion/0394857fd4ea089b58cae4ae42a3b4d94b7830ae71bcb1ddcc5289d635045908.png"
+      },
+      "motionCode": {
+        "code": "// ARC 55  •  10.5 seconds / 315 frames. Normalized time survives retiming.\nconst s=t*10.5, tall=W<H;\nconst easeAt=(a,b)=>beat(a,b,s);\nconst ramp=(a,b)=>clamp((s-a)/(b-a));\nlet x=0,y=0,z=0,roll=0,pitch=0,yaw=0,dist,fov=25;\nlet focus=.07,iris=.07,open=0,key=0,amber=0,mark=0;\nif(s<1.7){\n // Look down the optical axis as the exposure opens.\n const u=s/1.7;\n yaw=mix(-.21,.05,u);pitch=mix(-.08,.065,u);roll=-.11+.22*u;\n dist=(tall?5.9:4.51)-u*.72; x=.19-.32*u;\n iris=.06+.81*easeAt(.26,.94)-.36*easeAt(1.21,1.47);\n key=-1.27+1.7*u;\n}else if(s<3.3){\n // Macro tracking pass across the distance marks and the gear teeth.\n const u=(s-1.7)/1.6;\n roll=-.38+.23*u; pitch=-1.4-.22*u;\n dist=(tall?4.8:3.52)+u*.4;y=.45-.71*u;x=.21-.34*u;\n focus=.07+.75*easeAt(1.76,2.89);\n iris=.51;key=1.18-2.2*u;amber=.22;\n}else if(s<6.9){\n // Detach in one axis. Follow the centre of mass while the rail opens.\n const u=(s-3.3)/3.6;\n const pull=easeAt(3.34,4.76),seat=easeAt(5.91,6.62);\n open=pull-seat;\n const drift=sin(u*PI);\n pitch=-.32+.55*u;\n roll=tall?-1.43+.36*u:-.23+.49*u;\n yaw=-.68-.55*drift-.38*u+.33*seat;\n dist=(tall?13.8:8.02)+(tall?11:6.05)*open+.15*u;\n iris=.51+.33*drift; focus=.82-.58*seat;\n key=-1.28+2.59*u;amber=.18+.82*open;\n}else if(s<7.9){\n // Match cut on the front ring. Stop down, then snap back into the light.\n const u=s-6.9;\n yaw=.045-.084*u;pitch=-.085+.13*u;roll=.12-.22*u;\n dist=(tall?6.72:5.75)-1.56*easeAt(6.9,7.87);\n focus=.24;iris=.51-.49*easeAt(7.09,7.46)+.68*easeAt(7.56,7.79);\n key=1.07-2.34*u;\n}else{\n // Settle into the pack shot with space for the engraved name.\n const u=ramp(7.9,10.5),lock=easeAt(7.9,9.07);\n pitch=-.37+.08*u;yaw=-1.12+.37*lock+.025*u;roll=.09-.19*u;\n x=tall?0:1.12+.12*lock;y=tall?.95:.02;\n dist=(tall?14.6:8.25)-.69*lock-.26*u;\n focus=.24-.2*lock;iris=.7+.17*lock;\n key=-.83+1.27*u;mark=easeAt(8.07,8.8);\n}\ncamera(0,0,dist,0,0,0,fov);\nbegin(x,y,z,0,0,roll);begin(0,0,0,pitch,yaw,0);\ncineLens(focus,iris,open,key,amber,mark);\nend();end();",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "ARC 55 • Procedural optics",
+        "hash": "0394857fd4ea089b58cae4ae42a3b4d94b7830ae71bcb1ddcc5289d635045908",
+        "frames": 315,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            45,
+            90,
+            135,
+            179,
+            224,
+            235,
+            236,
+            237,
+            239,
+            269,
+            314
+          ],
+          "largestChange": 237,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

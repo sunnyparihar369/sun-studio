@@ -1,0 +1,81 @@
+{
+  "id": "explainer-product",
+  "title": "A lens in layers | Product launch",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "explainer": "product",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "product",
+      "chapter": "Product launch",
+      "type": "hook",
+      "durationSec": 8,
+      "narration": "Inside this compact camera, a stack of precisely spaced elements focuses light on the sensor.",
+      "transition": "cut",
+      "data": {
+        "headline": "A lens in layers"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Inside this compact camera, a stack of precisely spaced elements focuses light on the sensor.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "A lens in layers",
+        "focus": "Product launch",
+        "background": "#0e1421",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffc354",
+        "motion": "custom",
+        "image": "/motion/25278113a7f0813f73c0ad2a5fb6d1dfc372407960a1f4822e670b456e22aebc.png"
+      },
+      "motionCode": {
+        "code": "\nworld('noir-maquette');\nconst v=W<H,p=beat(.148,.477)-beat(.67,.904),yaw=.496+1.02*p+.31*sin(t*PI*2);\nconst radius=(v?10.85:6.85)+p*.72;\ncamera(radius*sin(yaw),1.27+1.18*sin(t*PI),radius*cos(yaw),0,.054,p*.77,v?46:39);\nlabel(t<.25?'FRAME   /   01':t<.76?'OPTICAL ASSEMBLY':'IN FOCUS',.5,.14,21,'#e9f8ff','#1e3844');\nsubject(0,0,.91,.31);\nfinish('enamel');\nshape('round',0,0,-.38,3.43,2.054,.874,'#15202e');\nfinish('steel');shape('round',0,.888,-.36,3.43,.33,.89,'#acb8be');\nshape('round',0,-.937,-.36,3.41,.19,.88,'#8994a4');\nshape('cylinder',-1.108,1.107,-.356,.454,.123,.454,'#d45a29');\nshape('cylinder',.938,1.125,-.356,.59,.178,.59,'#222c38');\nfinish('matte');shape('round',-.832,.883,.09,.81,.217,.051,'#18202a');\nfor(let i=0;i<10;i++)shape('box',1.131+i*.043,-.11,.089,.018,1.315,.03,'#36454c');\nfor(let j=0;j<6;j++){\n const z=.21+j*.126+p*j*.392,r=.818-j*.042;\n finish('steel');ring(0,0,z,r,.099,j===4?'#df6625':'#6d8695');\n shape('cylinder',0,0,z-.015,r*1.811,.094,r*1.811,'#14222b',PI/2);\n finish('glass');shape('sphere',0,0,z+.023,r*1.61,r*1.61,.143,'#3a93e8');\n if(j===5){\n  finish('enamel');\n  for(let i=0;i<34;i++){\n   const a=2*PI*i/34+t;\n   shape('box',r*.962*cos(a),r*.962*sin(a),z+.057,.038,.018,.014,'#cfedf6',0,0,a);\n  }\n  shape('sphere',-.144,.139,z+.107,.117,.062,.021,'#86b7ff',0,0,.35,.56);\n }\n}\nlight(-2.7,2.149,2.014,'#63cafa',11);light(2,.59,4,'#ff8542',6.3);\nfinish('stone');shape('box',0,-1.15,0,38,.22,38,'#121b29');\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Editable explainer · Product launch",
+        "hash": "25278113a7f0813f73c0ad2a5fb6d1dfc372407960a1f4822e670b456e22aebc",
+        "frames": 240,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            34,
+            68,
+            102,
+            137,
+            171,
+            180,
+            181,
+            182,
+            184,
+            205,
+            239
+          ],
+          "largestChange": 182,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0,
+          "readcheck": {
+            "frames": 240,
+            "labels": 1,
+            "subjects": 1,
+            "alternate": 240
+          }
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+.editLaunch,.sceneBtn{font-size:12px;color:var(--accent);background:#232c20;border:1px solid #384731}
+.editLaunch{justify-content:flex-start;flex:none;text-align:left;gap:10px;padding:10px 12px;margin-bottom:9px}
+.editLaunch strong,.editLaunch small{display:block}
+.editLaunch strong{font-size:13px}
+.editLaunch small{color:#c2cfb6;font-size:11px;line-height:1.4;margin-top:3px;font-weight:500;white-space:normal}
+.directorSwitch{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;color:var(--sub);font-size:11px}
+.directorSwitch button{color:var(--accent);font-size:12px;padding:5px 7px;background:#252c22}
+.reviser .composer .row{justify-content:space-between;gap:4px}
+.reviser .composer button{white-space:normal;gap:5px}
+.composer small{font-size:10px;line-height:1.4;color:var(--sub)}
+.editLaunch svg:last-child,.reviser .bar button,.composer button{margin-left:auto}
+.sceneBtn{padding:6px 10px;margin-left:6px}
+.clips span svg.lucide{width:12px;height:12px;vertical-align:middle;margin-right:4px}
+@media(min-width:841px){main.editing{grid-template-columns:clamp(164px,16vw,290px) minmax(0,1fr) clamp(325px,26vw,430px)}}
+.reviser{background:#17181b;border-left:1px solid var(--border);padding:0 16px 16px;min-height:0;overflow:auto}
+.reviser>.bar svg:first-child,.mint,.reviser .mint{color:var(--accent)}
+.reviser>.bar button svg:first-child{color:var(--sub)}
+.reviser p{white-space:pre-wrap;margin:10px 0}
+.reviser .error{color:#ffaaa0}
+.reviser>p{max-height:96px;overflow:auto;flex-shrink:0}
+.revForm,.revScroll{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
+.revForm{padding:0;border:0;margin:0;gap:10px}
+.revScroll{overflow:auto;padding:1px 4px 4px 0;scrollbar-width:thin;overflow-wrap:anywhere}
+.revScroll>*{flex-shrink:0}
+.revScope,.revOps{display:flex;align-items:center;gap:6px}
+.revScope select{flex:1}
+.revOps{justify-content:space-between;padding:4px;border-radius:10px;background:#202226}
+.reviser select,.reviser input:not([type=checkbox]),.reviser textarea{width:100%;color:#eee;font-size:12px;border:1px solid #35383d;background:#111215;padding:10px;border-radius:7px;accent-color:var(--accent)}
+.reviser input[type=checkbox]{accent-color:var(--accent)}
+.reviser option{background:#17181b}
+.reviser label{min-width:0;display:grid;gap:6px;font-size:11px;color:#c1c6cb;margin:10px 0}
+.reviser .pair label{flex:1;margin:2px 0}
+.reviser textarea{resize:vertical;line-height:1.55}
+.reviser button{font-size:12px}
+.reviser .tabs button{padding-inline:5px}
+.reviser .intro{margin:20px 0 8px}
+.reviser .intro strong{font-size:17px;letter-spacing:-.5px}
+.example,.revCard,.revNote,.bubble{background:#212327;border:1px solid #303238;border-radius:10px;padding:12px;font-size:12px;line-height:1.6}
+.example{white-space:normal;color:#d5e9ed;text-align:left}
+.revCard{margin-top:10px}
+.revCard>.primary,.revCard>.outline{width:100%;margin-top:8px}
+.revVoice .permit{display:flex;align-items:center;font-size:12px;margin:5px 0}
+.composer{background:#101113;border-radius:12px;padding:9px 11px;border:1px solid #393b40}
+.composer:focus-within{border-color:#869c6d}
+.composer textarea{border:0;background:transparent;outline:none;resize:none;padding:3px 1px}
+.composer button{padding:8px 11px}
+.reviser .bubble{margin:12px 0 12px 20px;color:#e4f5d4;background:#243123;border-color:#354930}
+.revUndo button,.revFoot button{flex:1}
+.revCover{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6px 12px;background:#111b2b;aspect-ratio:16/9;border-radius:6px;margin-top:10px}
+.revCover b{display:block;font-size:18px;color:#ffb254;line-height:1.15;overflow-wrap:anywhere}
+.revCover img{max-width:100%;max-height:100%;object-fit:contain}
+.revOps+.wide{justify-content:flex-start}
+.revOps+.wide svg:last-child{margin:0}
+.revFoot{border-top:1px solid var(--border);padding-top:12px}
+@media(min-width:841px) and (max-height:830px){.crew .summary{gap:3px;padding:5px 0}.crew .agent{padding-block:7px}.crew .editLaunch{padding-block:7px}.crew .summary .wide{padding:6px}.crew .jobs{overflow:auto}}
+@media(max-width:940px){.timeline .bar small,.timeline .bar>code{display:none}}
+@media(max-width:840px){.reviser{order:-1;height:76dvh;min-height:480px}.editing .library{display:none}.editing section{height:56vh;min-height:390px}.reviser .revScroll{min-height:100px}}

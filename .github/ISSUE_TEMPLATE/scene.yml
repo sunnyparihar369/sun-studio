@@ -1,0 +1,25 @@
+name: Pitch a scene
+description: Suggest an editable example or a new animation capability.
+title: "[Scene] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: shot
+    attributes:
+      label: What should the audience see?
+      description: Describe the opening frame, the action and the last frame.
+      placeholder: A seed rolls into a crack in the pavement. Rain falls. A flower lifts the paving stone.
+    validations:
+      required: true
+  - type: textarea
+    id: controls
+    attributes:
+      label: What would you want to edit?
+      description: Tell us what other creators could change or reuse.
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Duration and format
+      placeholder: 8 seconds, vertical 9:16, 30 fps

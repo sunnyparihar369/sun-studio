@@ -1,0 +1,81 @@
+{
+  "id": "explainer-finance",
+  "title": "Growth on growth | Finance at scale",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "explainer": "finance",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "finance",
+      "chapter": "Compounding",
+      "type": "hook",
+      "durationSec": 8,
+      "narration": "In this example, a thousand dollars earns ten percent each year. After five years, the balance is about sixteen hundred and eleven dollars.",
+      "transition": "cut",
+      "data": {
+        "headline": "Growth on growth"
+      },
+      "film": {
+        "number": 1,
+        "beat": "In this example, a thousand dollars earns ten percent each year. After five years, the balance is about sixteen hundred and eleven dollars.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Growth on growth",
+        "focus": "Compounding",
+        "background": "#0e1421",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffc354",
+        "motion": "custom",
+        "image": "/motion/b0125f633762fce84963f3479a9d7c7c6c758bdf702d3f29cfda48391d36469c.png"
+      },
+      "motionCode": {
+        "code": "\nworld('sunlit-concrete');\nconst v=W<H,years=5*beat(.06,.923);\nconst whole=Math.floor(years),pct=fx.smootherstep(.18,.86,years-whole);\nconst total=1000*1.1**whole*(1+.1*pct),year=Math.round(whole+pct);\nconst r=v?11.92:8.17;\ncamera(1.48-2.96*t,4.13,r,0,1.17,0,v?39:34);\nlabel('YEAR '+year+'    /    $'+Math.round(1000*1.1**year),.5,.141,23,'#152636','#fff5ce');\nsubject(1.07,1.16,0,.12);\nfinish('stone');shape('box',0,-.22,0,34,.14,34,'#d6d5c7');\nfor(const d of [-1,1]){\n finish('enamel');shape('round',d*1.07,-.075,0,1.82,.15,1.93,'#154951');\n coinStack(d*1.07,0,d<0?1000:total,d<0?'#98aec3':'#e9ad45');\n}\nlabel('START',v?.28:.345,v?.675:.724,18,'#faffff','#304659');\nlabel('10% EXAMPLE',v?.71:.665,v?.675:.724,18,'#fffffa','#185a51');\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Editable explainer · Finance at scale",
+        "hash": "b0125f633762fce84963f3479a9d7c7c6c758bdf702d3f29cfda48391d36469c",
+        "frames": 240,
+        "changed": 7,
+        "analysis": {
+          "samples": [
+            0,
+            34,
+            39,
+            40,
+            41,
+            43,
+            68,
+            102,
+            137,
+            171,
+            205,
+            239
+          ],
+          "largestChange": 41,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0,
+          "readcheck": {
+            "frames": 240,
+            "labels": 3,
+            "subjects": 1,
+            "alternate": 240
+          }
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

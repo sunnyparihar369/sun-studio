@@ -1,0 +1,81 @@
+{
+  "id": "explainer-atlas",
+  "title": "The narrow passage | Geopolitical atlas",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "explainer": "atlas",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "atlas",
+      "chapter": "Maritime routes",
+      "type": "hook",
+      "durationSec": 8,
+      "narration": "Even a wide shipping route can depend on a single narrow passage. This map shows how that bottleneck works.",
+      "transition": "cut",
+      "data": {
+        "headline": "The narrow passage"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Even a wide shipping route can depend on a single narrow passage. This map shows how that bottleneck works.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "The narrow passage",
+        "focus": "Maritime routes",
+        "background": "#0e1421",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffc354",
+        "motion": "custom",
+        "image": "/motion/eaabb695aae4773cc2079456bab3a1b61dfd2c114d9dc1d462b96f106f5c1d26.png"
+      },
+      "motionCode": {
+        "code": "\nworld('stratosphere-noon');\nconst v=W<H,angle=t*1.04-.59,p=fx.smootherstep(.01,1,t),z=2.76-5.52*p;\nconst path=q=>.67*sin(q*.78);\nconst follow=beat(.1,.47)-beat(.56,.97),dist=(v?8.45:7.8)-3*follow;\nconst dx=path(z)*.79,dz=z*.63;\ncamera(dx+sin(angle)*dist*.68,dist*.95,dz+cos(angle)*dist*.68,dx,0,dz,v?49:43);\nlabel(t<.32?'SHIPPING LANE':t<.67?'THE BOTTLENECK':'OPEN WATER',.5,.14,23,'#112f43','#ffdf94');\nlabel('SCHEMATIC',.5,.715,15,'#f7efda','#123340');\nsubject(path(z),.16,z,.093);\nfinish('enamel');\nshape('box',0,-.159,0,26,.3,28,'#09647e');\nfunction edge(q){return .53+1.42*beat(.13,3.5,Math.abs(q))+.043*sin(7*q)}\nfor(let d of [-1,1]){\n for(let k=0;k<4;k++){\n  let triangles=[];\n  const y=.025+k*.085;\n  function point(q,level){\n   return [path(q)+d*(edge(q)+k*.17+.065*sin(7*q+k*.8)),level,q];\n  }\n  for(let i=0;i<42;i++){\n   const a=-10.5+i*.5,b=a+.5;\n   const A=point(a,y),B=point(b,y),C=[d*14,y,a],D=[d*14,y,b];\n   triangles.push(...A,...B,...D,...A,...D,...C,...A,...point(a,y-.095),...B,...B,...point(a,y-.095),...point(b,y-.095));\n  }\n  finish('paper');mesh(triangles,['#f2dfad','#d6bd83','#aeb072','#748b59'][k]);\n }\n for(let j=0;j<30;j++){\n  const q=rand(3*j)*11-5.5,x=path(q)+d*(edge(q)+.87+rand(5*j)*2.1);\n  shape('cone',x,.476,q,.339,.51+rand(j)*.36,.326,'#506f53');\n }\n}\nfor(let i=0;i<52;i++){\n const q=-6+i*.23;\n if(i%2===0||q>z)beam([path(q),.025,q],[path(q+.216),.025,q+.216],.041,q>z?'#ffd165':'#7be1e6');\n}\nvessel(path(z),.015,z,Math.atan(.523*cos(z*.78)),.537);\nfor(let i=0;i<2;i++)vessel(path(z-2.76-i*2.7),.01,z-2.76-i*2.7,.06,.34);\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Editable explainer · Geopolitical atlas",
+        "hash": "eaabb695aae4773cc2079456bab3a1b61dfd2c114d9dc1d462b96f106f5c1d26",
+        "frames": 240,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            34,
+            68,
+            102,
+            137,
+            159,
+            160,
+            161,
+            163,
+            171,
+            205,
+            239
+          ],
+          "largestChange": 161,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0,
+          "readcheck": {
+            "frames": 240,
+            "labels": 2,
+            "subjects": 1,
+            "alternate": 240
+          }
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

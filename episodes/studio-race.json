@@ -1,0 +1,73 @@
+{
+  "id": "studio-race",
+  "title": "Slipstream | Motorsport",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "scenes": [
+    {
+      "id": "race",
+      "chapter": "Motorsport",
+      "type": "hook",
+      "durationSec": 10,
+      "narration": "The orange car breaks out of the slipstream and takes the lead.",
+      "transition": "cut",
+      "data": {
+        "headline": "Slipstream"
+      },
+      "film": {
+        "number": 1,
+        "beat": "The orange car breaks out of the slipstream and takes the lead.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Slipstream",
+        "focus": "Motorsport",
+        "background": "#0b1320",
+        "face": "sans",
+        "ink": "#fffdf8",
+        "accent": "#ffbd48",
+        "motion": "custom",
+        "image": "/motion/3547c2c1300876bdd3d2d2b8ec75fa70b921e34181c5fa9610a2e081dd8dc400.png"
+      },
+      "motionCode": {
+        "code": "\nconst travel=seconds*14+.5*seconds*seconds;\nconst pass=beat(.16,.846),lane=beat(.11,.365)-beat(.765,.98),rival=-6.9+15.4*pass;\nconst px=-1.41+3.23*lane,portrait=W<H;\nconst cam=t<.26?0:t<.68?1:2;\nconst bob=.012*sin(travel*1.82);\nif(cam===0)camera(px+2.66,1.041+bob,portrait?8.35:5.73,px,.59,-.55,39);\nif(cam===1)camera(portrait?10:6.07,2.09+1.67*pass,3.1-6*pass,.2,.5,0,portrait?55:49);\nif(cam===2)camera(px+1.24+2*beat(.7,1),.683+bob,portrait?-9:-6,px,.51,0,43);\nsky('#b3c8d7','#e8bfa7',1.16);light(-8,9,-6,'#ffe4ad',2.43,'sun');\nshape('box',0,-.184,0,136,.32,280,'#556a48');\nshape('box',0,-.052,0,11,.097,280,'#323b44');\nfor(const d of [-1,1]){\n shape('box',d*4.935,0,0,.142,.007,259,'#f3eed8');\n shape('box',d*6.35,.432,0,.19,.95,256,'#788489');\n}\nfor(let j=-18;j<=18;j++){\n const z=6*j+(travel%12);\n shape('box',0,.003,z,.118,.006,2.54,'#e5dfcc');\n for(const d of [-1,1]){\n  shape('box',5.31*d,.011,z,.52,.02,5.97,j%2?'#b12021':'#ffebd1');\n  if(!(cam===1&&d>0))shape('cylinder',6.32*d,1,z,.13,2.1,.13,'#1c2c3f');\n  const h=5+rand(31+j-(Math.floor(travel/12)*2))*6;\n  shape('cone',(10+rand(72+j-(Math.floor(travel/12)*2))*6)*d,h*.5,z,5,h,5,'#253f37');\n }\n}\nbegin(-1.41,bob*.35,rival);coupe(travel-rival,'#bcc9d4',0,0);end();\nbegin(px,bob,0,-.011, .026*(beat(.73,.81)-beat(.89,1)-beat(.12,.23)+beat(.31,.42)),.02*sin(lane*PI));\ncoupe(travel,'#f25413',.076*sin(lane*PI)*(t<.5?-1:1),0);end();\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Procedural demonstration",
+        "hash": "3547c2c1300876bdd3d2d2b8ec75fa70b921e34181c5fa9610a2e081dd8dc400",
+        "frames": 300,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            43,
+            85,
+            128,
+            171,
+            202,
+            203,
+            204,
+            206,
+            214,
+            256,
+            299
+          ],
+          "largestChange": 204,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

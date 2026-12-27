@@ -1,0 +1,52 @@
+{
+  "name": "sunny-studio",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "Local production studio for scripting, animating, editing and publishing videos and Shorts",
+  "scripts": {
+    "desk": "node studio/server.mjs",
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "render:16x9": "remotion render src/index.ts FinanceEpisode16x9 out/sample-16x9.mp4 --concurrency=2",
+    "render:9x16": "remotion render src/index.ts FinanceShort9x16 out/sample-9x16.mp4 --concurrency=2",
+    "still:16x9": "remotion still src/index.ts FinanceEpisode16x9 out/qa-16x9.png --frame=95",
+    "still:9x16": "remotion still src/index.ts FinanceShort9x16 out/qa-9x16.png --frame=95",
+    "start": "node studio/server.mjs",
+    "test": "node --test \"studio/*.test.mjs\"",
+    "doctor": "node studio/doctor.mjs",
+    "setup": "node studio/setup.mjs",
+    "check": "npm run typecheck && npm test",
+    "smoke": "node studio/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@napi-rs/canvas": "1.2.1",
+    "@react-three/fiber": "9.4.0",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/player": "4.0.550",
+    "@remotion/three": "4.0.550",
+    "ajv": "^8.20.0",
+    "esbuild": "0.28.1",
+    "google-auth-library": "^11.4.1",
+    "lucide-react": "1.94.0",
+    "quickjs-emscripten": "0.32.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.550",
+    "three": "0.180.0",
+    "playwright-core": "1.65.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0",
+    "@types/three": "0.180.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}

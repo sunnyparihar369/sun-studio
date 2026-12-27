@@ -1,0 +1,82 @@
+{
+  "id": "explainer-engineering",
+  "title": "Why the small gear turns twice | Engineering cutaway",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "explainer": "engineering",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "engineering",
+      "chapter": "Gear ratios",
+      "type": "hook",
+      "durationSec": 8,
+      "narration": "Twenty-four teeth drive twelve. One complete turn of the large gear makes the small one turn twice.",
+      "transition": "cut",
+      "data": {
+        "headline": "Why the small gear turns twice"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Twenty-four teeth drive twelve. One complete turn of the large gear makes the small one turn twice.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Why the small gear turns twice",
+        "focus": "Gear ratios",
+        "background": "#0e1421",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffc354",
+        "motion": "custom",
+        "image": "/motion/141792d1782693c70ef65ba456e88df1b278d2b76b136c3f84cb4c538832a6f5.png"
+      },
+      "motionCode": {
+        "code": "\nworld('gallery-daylight');\nconst vertical=W<H;\n// Align the drive with \"turn\" when the voice service provides a word clock.\nconst drive=Math.min(.68,Math.max(.26,wordTime(6,.43*duration)/duration));\nconst reveal=t*.43/drive;\nconst split=fx.smootherstep(.03,.23,reveal)-fx.smootherstep(.27,.46,reveal);\nconst turn=fx.smootherstep(drive,.98,t)*2*PI;\nconst yaw=mix(.29,-.25,t)+.46*split;\nconst range=vertical?10:6.55;\ncamera(range*sin(yaw),1.41+.4*split,range*cos(yaw),0,.12,0,vertical?44:38);\nlabel(t<drive-.03?'24 TEETH   /   12 TEETH':'1 TURN   /   2 TURNS',.5,.14,22,'#fff9e9','#142d3b');\nsubject(.58,0,0,.15);\nfinish('stone');\nshape('round',0,0,-.81,4.32,2.98,.28,'#b8c8cd');\nfor(let i=0;i<2;i++){\n const x=i?1.2:-.6,r=i?.6:1.2,z=i?split*.78:0;\n finish('steel');\n shape('cylinder',x,0,-.4,2*r+.11,.12,2*r+.11,'#465a69',PI/2);\n shape('cylinder',x,0,-.24+z*.5,.204,.8+z,.204,'#dfe9ed',PI/2);\n const a=i?PI/12-2*turn:turn;\n gear(x,0,z,r,i?12:24,a,i?'#075269':'#df4a25');\n finish('paper');\n shape('round',x-r*.68*sin(a),r*.68*cos(a),z+.167,.074,.21*r,.05,'#fff0bd',0,0,a);\n}\nfor(let dx of [-1,1])for(let dy of [-1,1]){\n finish('steel');\n shape('cylinder',dx*1.866,dy*1.204,-.63,.135,.085,.135,'#33465c',PI/2);\n shape('box',dx*1.866,dy*1.204,-.585,.08,.021,.012,'#aebdc9',0,0,.7);\n}\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Editable explainer · Engineering cutaway",
+        "hash": "141792d1782693c70ef65ba456e88df1b278d2b76b136c3f84cb4c538832a6f5",
+        "frames": 240,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            34,
+            68,
+            94,
+            95,
+            96,
+            98,
+            102,
+            137,
+            171,
+            205,
+            239
+          ],
+          "largestChange": 96,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0,
+          "readcheck": {
+            "frames": 240,
+            "labels": 1,
+            "subjects": 1,
+            "alternate": 240
+          }
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": [],
+        "clock": "[]"
+      }
+    }
+  ]
+}

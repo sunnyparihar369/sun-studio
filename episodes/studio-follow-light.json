@@ -1,0 +1,132 @@
+{
+  "id": "follow-light",
+  "title": "Follow the Light",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "orbit",
+      "chapter": "First light",
+      "type": "hook",
+      "durationSec": 7,
+      "cleanPlate": true,
+      "narration": "Dawn crosses a world of sleeping cities.",
+      "transition": "cut",
+      "data": {
+        "headline": "First light"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Dawn crosses a world of sleeping cities.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "First light",
+        "focus": "First light",
+        "background": "#020712",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffbc44",
+        "motion": "custom",
+        "image": "/motion/9645da947cb83407152253bda612dafa6970b69aff9b0009edd7c22561c38e28.png"
+      },
+      "motionCode": {
+        "code": "lightStudy('orbit', t);",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Follow the Light",
+        "hash": "9645da947cb83407152253bda612dafa6970b69aff9b0009edd7c22561c38e28",
+        "frames": 210,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            1,
+            2,
+            3,
+            30,
+            45,
+            60,
+            90,
+            119,
+            149,
+            179,
+            209
+          ],
+          "largestChange": 1,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    },
+    {
+      "id": "medusa",
+      "chapter": "Afterglow",
+      "type": "outro",
+      "durationSec": 9,
+      "cleanPlate": true,
+      "narration": "Below the surface, a pulse of blue turns to gold.",
+      "transition": "cut",
+      "data": {
+        "headline": "Afterglow"
+      },
+      "film": {
+        "number": 1,
+        "beat": "Below the surface, a pulse of blue turns to gold.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "Afterglow",
+        "focus": "Afterglow",
+        "background": "#020712",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffbc44",
+        "motion": "custom",
+        "image": "/motion/fa66c255f4c12f2eb4c1f42638348ebff6681f65b7e66874c3d6a32425be45e5.png"
+      },
+      "motionCode": {
+        "code": "lightStudy('medusa', t, ease((seconds - 3.65) / 1.15));",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Follow the Light",
+        "hash": "fa66c255f4c12f2eb4c1f42638348ebff6681f65b7e66874c3d6a32425be45e5",
+        "frames": 270,
+        "changed": 11,
+        "analysis": {
+          "samples": [
+            0,
+            38,
+            77,
+            115,
+            125,
+            126,
+            127,
+            129,
+            154,
+            192,
+            231,
+            269
+          ],
+          "largestChange": 127,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0
+        }
+      }
+    }
+  ]
+}

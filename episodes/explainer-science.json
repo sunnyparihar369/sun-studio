@@ -1,0 +1,81 @@
+{
+  "id": "explainer-science",
+  "title": "One beam, many colors | Science in motion",
+  "channelHandle": "",
+  "fps": 30,
+  "quality": 1080,
+  "format": "16x9",
+  "animation": "preset",
+  "explainer": "science",
+  "speechMode": "off",
+  "scenes": [
+    {
+      "id": "science",
+      "chapter": "Dispersion",
+      "type": "hook",
+      "durationSec": 8,
+      "narration": "White light contains many wavelengths. Inside a prism they bend by different amounts and emerge as a spectrum.",
+      "transition": "cut",
+      "data": {
+        "headline": "One beam, many colors"
+      },
+      "film": {
+        "number": 1,
+        "beat": "White light contains many wavelengths. Inside a prism they bend by different amounts and emerge as a spectrum.",
+        "set": "",
+        "action": "",
+        "light": "",
+        "camera": "",
+        "backdrop": "",
+        "foreground": ""
+      },
+      "art": {
+        "title": "One beam, many colors",
+        "focus": "Dispersion",
+        "background": "#0e1421",
+        "face": "sans",
+        "ink": "#ffffff",
+        "accent": "#ffc354",
+        "motion": "custom",
+        "image": "/motion/daa00de59d7c08d638ab5d8ac211f3060e752f5946af52a6ad30d1c20913d949.png"
+      },
+      "motionCode": {
+        "code": "\nworld('noir-maquette');\nconst v=W<H,a=.22*cos(t*PI),dist=v?17.94:9.46;\ncamera(sin(a)*dist,.9+1.16*sin(t*PI),cos(a)*dist,0,-.08,0,v?48:41);\nlabel(t<.35?'WHITE LIGHT':'VISIBLE SPECTRUM',.5,.14,23,'#101727','#d7f6ff');\nsubject(0,0,0,.39);\nconst A=[0,1.42],B=[-1.22,-.76],C=[1.22,-.76];\nfor(const z of [-.68,.68]){\n finish('glass');mesh([...A,z,...B,z,...C,z],'#80dbff');\n for(const [p,q] of [[A,B],[B,C],[C,A]]){\n  finish('enamel');\n  segment([...p,z],[...q,z],.026,'#aed3ee','cylinder',.32);\n  segment([...p,-.68],[...p,.68],.023,'#77baca');\n  if(z<0){finish('glass');mesh([...p,z,...q,z,...q,-z,...p,z,...q,-z,...p,-z],'#acf0ff')}\n }\n}\nconst colors=['#fc3734','#ff7924','#ffd83c','#38da73','#21caff','#3366ff','#ab5cfc'];\nfinish('matte');\nbeam([-4.52,.8,0],[-.615,.32,0],.087,'#fcfeff',beat(.01,.238));\nfor(let i=0;i<7;i++){\n const end=[.733+i*.018,.113-i*.032,0];\n beam([-.615,.32,0],end,.037,colors[i],beat(.238,.449));\n const target=[4.37,-.06-i*.338,0];\n beam(end,target,.084,colors[i],beat(.449,.76));\n if(t>.76){\n  const p=(t-.76)*4;\n  shape('sphere',mix(end[0],target[0],p),mix(end[1],target[1],p),0,.115,.115,.115,colors[i],0,0,0,1.16);\n }\n}\nlight(.79,.116,.35,'#6fdbfc',.06+beat(.245,.4)*.65);\nfor(let i=0;i<78;i++){\n const q=rand(i+55);\n shape('sphere',rand(i)*12-6,rand(i*21)*8-4,-2-q*3,.027,.027,.027,'#9bbbd4',0,0,0,.26);\n}\n",
+        "format": "16x9",
+        "attempt": 1,
+        "review": "Editable explainer · Science in motion",
+        "hash": "daa00de59d7c08d638ab5d8ac211f3060e752f5946af52a6ad30d1c20913d949",
+        "frames": 240,
+        "changed": 9,
+        "analysis": {
+          "samples": [
+            0,
+            34,
+            68,
+            102,
+            137,
+            171,
+            180,
+            181,
+            182,
+            184,
+            205,
+            239
+          ],
+          "largestChange": 182,
+          "longestHoldFrames": 0,
+          "holdEndsAt": 0,
+          "readcheck": {
+            "frames": 240,
+            "labels": 1,
+            "subjects": 1,
+            "alternate": 240
+          }
+        },
+        "spatial": true,
+        "speakers": false,
+        "cast": []
+      }
+    }
+  ]
+}

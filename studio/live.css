@@ -1,0 +1,31 @@
+.liveDesk{position:fixed;z-index:1200;right:16px;bottom:16px;width:min(378px,calc(100vw - 32px));height:min(650px,calc(100dvh - 34px));border:1px solid #43474a;background:#191b1f;box-shadow:0 15px 80px #000b;border-radius:18px;display:flex;flex-direction:column;gap:10px;padding:15px;color:var(--text);text-align:left}
+.liveBar,.liveTo,.liveWho,.liveTabs,.liveWho small{display:flex;align-items:center;gap:8px}
+.liveBar>svg,.liveDesk .applied,.liveDesk .answered,.liveChange small{color:var(--accent)}
+.liveBar b{font-size:15px}
+.liveBar>button,.liveWho small{margin-left:auto}
+.liveBar small,.liveTo,.liveWho small,.liveChange small{color:var(--sub);font-size:11px;font-weight:600}
+.liveTo select{flex:1;padding:9px;border-radius:8px;color:var(--text);background:#111215;border:1px solid #32353c;font-size:13px}
+.liveThread{flex:1;min-height:80px;overflow:auto;scrollbar-width:thin;scrollbar-color:#454849 transparent;border-block:1px solid var(--border);padding:12px 2px;overflow-wrap:anywhere}
+.liveItem{margin:0 0 18px}
+.liveDesk p,.liveSent,.liveChange{line-height:1.6;white-space:pre-wrap;font-size:12px;margin:5px 0}
+.liveDesk .liveHelp,.liveStart p{color:#b7bbc3;margin:0;font-size:12px}
+.liveStart{padding:18px 8px}
+.liveStart b{margin-bottom:6px}
+.liveSent{border-radius:13px 13px 3px 13px;padding:9px 13px;background:#30343d;color:#fafafa;width:fit-content;max-width:91%;margin:0 0 14px auto}
+.liveWho strong{font-size:12px;color:#d4c3ff}.liveWho .failed{color:#ff9087}
+.liveChange{background:#121417;border-radius:8px;border-left:2px solid var(--accent);padding:8px 10px}
+.liveChange del{display:block;color:#989aa1;margin:4px 0}
+.liveTabs{background:#101114;border-radius:9px;padding:3px}
+.liveTabs button{flex:1;font-size:12px;color:#babcc1}
+.liveTabs button[aria-pressed=true]{background:#32353b;color:white}
+.liveExample{border:1px solid #454d3e;font-size:11px;border-radius:20px;color:var(--accent);align-self:flex-start;padding:7px 12px}
+.liveComposer{display:flex;gap:6px;background:#101114;border-radius:12px;border:1px solid #3e4149;padding:9px;align-items:end}
+.liveComposer:focus-within{border-color:#91ae74}
+.liveComposer textarea{flex:1;width:100%;resize:none;outline:none;min-height:65px;padding:3px;background:none;border:none;line-height:1.5}
+.liveComposer button{border-radius:50%;color:#141514;background:var(--accent)}
+.liveComposer button:hover:not(:disabled){background:#d8ff99}
+.liveDesk summary{font-size:12px;cursor:pointer}
+.crew .liveLaunch,.mode .liveLaunch{flex:none;color:var(--accent);font-size:12px;padding:8px 12px;background:#252c22;justify-content:flex-start;margin:0 0 9px;gap:8px}
+.liveLaunch small{margin-left:auto;font-size:11px}
+@media(min-width:1180px){.shade.withChat{padding-right:380px}}
+@media(max-height:510px){.liveDesk{overflow:auto;gap:4px}.liveExample{display:none}.liveComposer textarea{min-height:36px}}

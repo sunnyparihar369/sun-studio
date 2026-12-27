@@ -1,0 +1,30 @@
+name: Report a bug
+description: Tell us where your edit, preview or export went wrong.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Remove keys, private prompts, recordings and personal paths. For sensitive issues, follow the [security policy](https://github.com/sunnyparihar369/sunny-studio/security/policy).
+  - type: input
+    id: environment
+    attributes:
+      label: Studio version and environment
+      placeholder: Release or commit, OS, browser and Node.js version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Start with a bundled template if possible. Mention the scene, time, orientation and frame rate.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and what did you expect?
+      description: A redacted error message or a cropped screenshot can help.
+    validations:
+      required: true

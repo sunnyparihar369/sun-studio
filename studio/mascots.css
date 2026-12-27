@@ -1,0 +1,83 @@
+.mascot {
+  --portrait-size: 40px;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  flex: none;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  transition: transform 200ms ease-out;
+}
+.crew .jobs .agent .mascot { --portrait-size: 41px }
+.crew .jobs:not(.expanded) .agent .mascot { --portrait-size: clamp(21px, 10.8cqh, 46px) }
+.crew>.editLaunch .mascot { --portrait-size: 42px }
+.crew>.extras button .mascot { --portrait-size: clamp(27px, 2.4vw, 37px) }
+.crew>.extras button { padding: 8px 7px; gap: 6px }
+.crew>.editLaunch { padding: 7px 10px }
+.crew>.editLaunch:disabled { opacity: .8 }
+.crew>.bar { justify-content: space-between }
+.crew .meetTeam {
+  padding: 5px 3px 5px 8px;
+  background: #28292f;
+  font-size: 11px;
+  color: #ceced6;
+  gap: 2px;
+  flex: none;
+  white-space: nowrap;
+}
+.crew .meetTeam:hover { background: #413624; color: var(--accent) }
+.reviser .intro .mascot { --portrait-size: 82px; margin-bottom: 12px }
+.agency .bar .mascot, .reviser .bar .mascot { --portrait-size: 32px }
+.liveTo .mascot, .liveWho .mascot { --portrait-size: 26px }
+.castDialog {
+  border: 1px solid #393b43;
+  background: var(--panel);
+  color: var(--text);
+  max-width: none;
+  max-height: min(94dvh, 1040px);
+  width: min(94vw, 1032px);
+  border-radius: 22px;
+  padding: 0;
+  box-shadow: 0 24px 92px #0009;
+  scrollbar-width: thin;
+  scrollbar-color: #494b53 transparent;
+  overscroll-behavior: contain;
+}
+.castDialog::backdrop { background: #040508bf; backdrop-filter: blur(8px) }
+.castContent { padding: 26px 32px }
+.castTitle { display: flex; align-items: center; justify-content: space-between; gap: 14px }
+.castTitle h2 { margin: 0; font-size: 25px; letter-spacing: -.045em; line-height: 1.2 }
+.castTitle button { color: #c7c8ce; background: #292a30; padding: 8px }
+.castContent p { margin: 7px 0 0; font-size: 13px; font-weight: 500; line-height: 1.52; color: #b7b9c3 }
+.castContent ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px }
+.castContent li { text-align: center; padding: clamp(10px, 1.6vh, 20px) 5px; border-top: 1px solid var(--border) }
+.castContent .mascot { --portrait-size: clamp(84px, 11.5vh, 135px); margin: auto auto 9px; filter: drop-shadow(0 6px 6px #08080a77) }
+.castContent strong { font-size: 15px; line-height: 1.38; letter-spacing: -.025em }
+.castContent li p { margin: 3px auto 0; max-width: 24ch; text-wrap: balance; font-size: 12px }
+@media (max-width: 840px) {
+  .castContent ul { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .crew>.extras button .mascot { --portrait-size: 34px }
+}
+@media (max-width: 600px) {
+  .castContent { padding: 16px }
+  .castContent ul { grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 8px }
+  .castTitle h2 { font-size: 20px }
+  .castTitle { position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 10px 0 }
+  .castContent li { padding-inline: 2px }
+  .castContent strong { font-size: 13px }
+  .castContent li p { font-size: 11px }
+}
+@media (min-width: 841px) and (max-height: 760px) {
+  .crew>.editLaunch .mascot { --portrait-size: 33px }
+  .crew>.extras button .mascot { --portrait-size: 29px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:is(:hover,:focus-visible):not(:disabled) .mascot,
+  .castContent li:hover .mascot { transform: translateY(-2px) scale(1.1) rotate(-4deg) }
+  .mascot.isWorking { animation: mascotAttention 1.65s ease-in-out infinite alternate }
+  @keyframes mascotAttention { to { transform: translateY(-2px) rotate(5deg) } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot { transition: none }
+}

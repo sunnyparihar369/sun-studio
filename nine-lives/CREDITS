@@ -1,0 +1,21 @@
+NINE LIVES
+A launch film for Sunny Studio
+
+Original drawings, character animation and sound design
+The cast, backdrops, effects and all nine chapters are drawn programmatically in src/cinema/nine.mjs. The title art and product reveal are in nine-lives/reveal.mjs. Sunny Studio code and its original mark are from this project. See the project MIT license.
+
+Music
+An original instrumental heist score made with Sound for this production. The audio and associated files are local production materials, separate from the code license. No recordings or music from previous trailers are used.
+
+Interface
+A new local capture of Sunny Studio running the Nine Lives project. The player and timeline are shown. The product count includes Sunny Original plus the installed 99 style entries. The total changes with the local installation.
+
+Art direction
+Local style catalogue by Lemomo / LemoLab, https://github.com/lemomo-ai/lemo-opuscar
+Mid-century Cartoon, Risograph Print, Manga Panels, Pop Art, Stained Glass, Paper-cut Lightbox, 80s Cel Anime, Art Deco, Crayon Picture Book and Swiss Motion Graphics informed the visual direction. Their reference documents are CC BY-NC 4.0. No guide text, demonstration footage, posters, code or illustrated assets from the library are included in the released video.
+
+Type
+Impact, Georgia, Arial, Franklin Gothic Heavy and Franklin Gothic Demi are rendered using local Windows fonts. The font files remain with the operating system under their respective licenses. Sunny's interface uses Plus Jakarta Sans and JetBrains Mono under the SIL Open Font License.
+
+Production tools
+Sunny Studio, @napi-rs/canvas, Playwright, FFmpeg and NumPy. Application dependency notices are in THIRD_PARTY.md. Review applicable terms for materials you use or redistribute.
