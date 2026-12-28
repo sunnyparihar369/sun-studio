@@ -24,6 +24,24 @@ Writing, research pitches, animation, reviews, revisions and copy use this choic
 
 ### Publishing destinations
 
+#### Quick Connect with Zernio
+
+Use this optional connection on Windows for YouTube videos, Shorts and Instagram Reels. Existing direct connections keep working. Each creator uses their own Zernio workspace and key.
+
+1. [Sign up](https://zernio.com/signup) or open the [Zernio dashboard](https://zernio.com/dashboard). Check the [free allowance](https://docs.zernio.com/pricing/social) for your workspace. Leave payment details out and stop if asked for a paid plan.
+2. In **Connections → New Connection**, authorize YouTube and/or Instagram. Use [Instagram Login](https://docs.zernio.com/platforms/instagram) for a Creator or Business account without a linked Facebook Page. Keep the total to two channels across the workspace.
+3. Create a [Zernio API key](https://zernio.com/dashboard/api-keys) with workspace access to Accounts, Billing and Publishing, including permission to create posts. A key limited to specific profiles can hide usage and will leave channels read-only. Disable unrelated permission groups.
+4. Open **YouTube** or **Instagram** in Sunny, click **Connect with Zernio**, paste the key into the password field and choose **Verify & import channels**. Sunny checks account and billing information. It never creates a social connection, changes a subscription or adds a card. The key is encrypted for your Windows user in `out/account/zernio.json`. Keep that folder private.
+5. After adding or reconnecting a channel on Zernio, use **Refresh channels**. **Disconnect** removes the Zernio key and channel list from this installation. Revoke the key and manage scheduled posts on Zernio separately.
+
+If you see **Read-only**, Sunny imported the channels but paused publishing. Quick Connect explains which check failed. You can still check the status of existing posts. Use **Refresh channels** to check again after resolving the issue, or use Direct Connect. You do not need to add a payment method to Sunny.
+
+Sunny checks access, automatic upgrades, invoices, accrued charges, workspace account count and available post allowance on import and before publishing. Paid subscriptions, more than two accounts, or an unverifiable allowance pause publishing. For usage-based billing flagged as paid, Sunny also requires a positive monthly free credit from Zernio and zero accrued charges. A one-time credit alone does not qualify. These checks cannot control changes made on Zernio or guarantee future pricing.
+
+**Where your video goes.** Only select a Zernio destination if you want the MP4, any selected thumbnail and the posting details sent to that service. Zernio hosts media at URLs accessible to anyone with the link, even if YouTube visibility is private. See [Zernio media uploads](https://docs.zernio.com/guides/media-uploads). Use Direct Connect if you prefer to send media straight to Google or Meta.
+
+#### Direct Connect
+
 Choose **YouTube** or **Instagram** in the top bar, or **Publisher → Manage channels**. For YouTube, click **Set up YouTube** and import the Desktop OAuth JSON from Google Cloud or enter its client ID and secret. Choose **Connect YouTube** to sign in, then **Add another YouTube** for additional channels. The app credentials entered here are saved under out/account/connected-apps.json with secrets protected by Windows DPAPI. Reconnecting the same channel updates its local credentials. Existing single-channel credentials and upload records remain readable.
 
 For Instagram use [Meta's Instagram API with Facebook Login](https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api). Use an Instagram Business or Creator account linked to a Facebook Page you manage. Set up your Meta app with pages_show_list, pages_read_engagement, instagram_basic and instagram_content_publish. Grant only the Pages you want the studio to manage. Meta may require additional review or business verification for use outside app roles.
@@ -31,9 +49,13 @@ For Instagram use [Meta's Instagram API with Facebook Login](https://www.postman
 - Choose **Set up Instagram → Meta app**. Enter your Meta app ID and secret, save, then choose **Connect Instagram**. The studio can also read META_APP_ID and META_APP_SECRET from .env when no app has been saved in the interface. Register http://localhost:3917/oauth/instagram/callback as the exact valid OAuth redirect for local development. Set META_LOGIN_CONFIG_ID for a Facebook Login for Business configuration using a user token and the listed permissions. Reopen Publisher after changing settings.
 - **Set up Instagram → Access token** supports an existing token from your own app, including when the app cannot use a localhost callback. The studio resolves the linked Instagram accounts and saves Page tokens encrypted for your Windows user. Reconnect if permissions expire. Disconnect removes the local record. Revoke access separately in Google or Meta.
 
-Select destinations explicitly for each video. Manual mode supports one shared YouTube package and one editable Reel caption. Check the exact list in **Review delivery** before confirming. Reels upload the local MP4 directly to Meta and publish publicly immediately. YouTube visibility, scheduling and thumbnails apply only to YouTube. Selecting Instagram requires separate confirmation in both Manual and Autopilot. A scheduled YouTube release does not delay a Reel.
+#### Review delivery
 
-Each account has a separate receipt. A failed destination can be retried in Publisher without repeating successful posts. Keep the original package and caption for an interrupted upload. If Instagram publication is uncertain, the studio checks that container on retry. Check the Instagram account before attempting any separate re-upload.
+Select destinations explicitly for each video. Use a single connection per channel. Manual mode supports one shared YouTube package and one editable Reel caption. Check the exact list in **Review delivery** before confirming. YouTube visibility, scheduling and thumbnails apply only to YouTube. Selecting Instagram requires separate confirmation in both Manual and Autopilot.
+
+Reels are public immediately through Direct Connect and Autopilot. In manual Publisher, select only Zernio destinations for Instagram to enable **Reel release → Schedule with Zernio**. Choose the local time independently of the YouTube schedule. A missed schedule stops submission. A **Scheduled** receipt means Zernio accepted the future time. Use **Check status** to reconcile processing or scheduled posts, and manage failed or cancelled posts in your Zernio calendar.
+
+Each account has a separate receipt. Keep the original package and caption for an interrupted upload. Direct Instagram retries check the original container. With Zernio, Sunny only checks an existing post once it has an ID. If the creation response is lost, retry with the original package within 23 hours. Sunny reuses the same request key. After that window, check your Zernio calendar before attempting a separate upload.
 
 ## Sound Designer and Video Critic
 
@@ -128,14 +150,20 @@ Run the offline integration tests with `node --test studio/flow.test.mjs studio/
 
 The launcher tries port 3927 if 3917 is occupied. For a foreground server, run `npm start` and visit the printed local address. The command `npm run studio` opens the Remotion composition editor.
 
-1. Optionally browse local [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) posters or keep Sunny Original. Select a poster to see its reference and choose **Use**. The current preview remains unchanged until you build.
+1. Browse **100 styles** in the library. Keep Sunny Original or select a [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) poster to see its reference and choose **Use**. The current preview remains unchanged until you build.
 2. Choose **New video**. Select **Use an existing template** for a saved episode or **Start from scratch** for a new brief. Include verified figures, context and sources. A new brief supersedes the selected episode. Set the aspect ratio. For cloned speech, add a local API key per the section below, click **Voices**, and choose a clone explicitly.
 3. Choose **Review template script** for a saved episode or **Approve idea & prepare script** for a new brief. Approve the script, storyboard and preview to export. The local original sample with no new narration needs no AI account. A new brief uses the selected CLI for writing, direction and illustrations. Restyling an existing episode uses the selected CLI for direction and illustrations. This sends the relevant brief, narration and style instructions to the selected CLI and uses account quota. Selecting a voice sends spoken text to the chosen service and may use credits.
 4. Click a team row for details, review **Activity**, play the draft and click the timeline to seek. Check AI-generated data, script, legibility and artwork before publishing. **Approve preview & export** uses the finished preview without repeating generation. **History** restores completed drafts and renders. Job files live in `out/desk/<id>`, finished files in `out/`, and generated voice files in `public/audio/<id>/`. Keep these together. Stop cancels outstanding local work, but does not refund calls already sent.
 
-The desk uses a local library at `~/lemo-opuscar` (override with LEMO_OPUSCAR_HOME). Style guides direct newly generated SVG illustrations, palettes, motion and typography. The local player and exporter share the same Remotion timeline. The illustrations use a limited set of camera moves. Styles involving photography, 3D, painterly rendering or complex motion are vector interpretations. The native charts stay available via Sunny Original. Script/visual work uses the selected CLI when requested, while narration, editing and technical QA use the Sarvam, Remotion and FFmpeg tools. Automatic delivery requires starting a run in Autopilot.
+**First launch.** The Windows launcher, `npm run setup`, `npm start` and `npm run desk` automatically prepare the library. Sunny downloads the 99 guides, style metadata, preview posters and license notices directly from a [pinned Lemo revision](https://github.com/lemomo-ai/lemo-opuscar/tree/439b98af08b04400f8fd8a8dd19cd773c0c96532) on GitHub. The download is about 36 MB and needs no Git installation or account. Sunny verifies each downloaded file against `studio/styles.lock.json` and caches it in `out/style-library/`. After setup the style browser works offline.
 
-Gallery credits: Lemo-Opuscar by Lemomo (LemoLab), Memphis Diorama by EianLu and Crayon World 3D by 2nd1st. Posters are local references under [the project's license and third-party terms](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE). They are not included in rendered videos.
+**If a download stops**, you can still use Sunny Original. Close the running server when it is idle and reopen the launcher online, or run `npm run setup` and restart the server. Setup retries missing and damaged files. Check the count with `npm run doctor`. Allow access to `raw.githubusercontent.com` for the first download.
+
+**Existing installations.** Valid styles in `~/lemo-opuscar/styles` take priority. Sunny stores any missing styles separately and leaves that directory alone. To use only your own library and disable automatic style downloads, set `LEMO_OPUSCAR_HOME` to the parent of your `styles` directory before starting setup. An empty directory gives you Sunny Original alone.
+
+Style guides direct newly generated SVG illustrations, palettes, motion and typography. The local player and exporter share the same Remotion timeline. The illustrations use a limited set of camera moves. Styles involving photography, 3D, painterly rendering or complex motion are vector interpretations. The native charts stay available via Sunny Original. Script/visual work uses the selected CLI when requested, while narration, editing and technical QA use the Sarvam, Remotion and FFmpeg tools. Automatic delivery requires starting a run in Autopilot.
+
+**Gallery credits.** [Lemo-Opuscar by Lemomo (LemoLab)](https://github.com/lemomo-ai/lemo-opuscar), including Memphis Diorama by EianLu and Crayon World 3D by 2nd1st. The installer retrieves unchanged guides and posters. Posters serve as local references and stay out of rendered videos. See [licenses and third-party credits](../THIRD_PARTY.md#lemo-opuscar-style-library) before redistributing materials or using the guides in a commercial product.
 
 Example **Remotion + Sarvam AI + FFmpeg** production studio for clean, high-retention Indian finance explainers (dual-format **16:9 long-form** and **9:16 Shorts**).
 

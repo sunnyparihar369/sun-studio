@@ -33,7 +33,7 @@ Both trailers use hand-authored animation programs rendered with Sunny. The temp
 **Try a film without an AI account.** The included templates run locally. The desktop workflow is tested on Windows.
 
 1. Install [Node.js 22.14 or newer](https://nodejs.org/). [Download Sunny Studio](https://github.com/sunnyparihar369/sunny-studio/archive/refs/heads/main.zip) and extract the ZIP.
-2. Double-click **Open Sunny Studio.cmd**. The first run downloads dependencies and checks for a browser.
+2. Double-click **Open Sunny Studio.cmd** while online. Setup installs dependencies, checks for a browser and prepares **100 styles**. Sunny Original is built in. The first run downloads 99 [Lemo-Opuscar styles](docs/studio.md#visual-production-desk) from GitHub (about 36 MB). No separate style installation is needed.
 3. Choose **New video → Use an existing template → Nine Lives**. Keep **Sunny Original**, **Preset animation**, **16:9**, **30 fps** and **No new narration**.
 4. Review the script and approve the storyboard. Press play, then jump to **Downpour** on the timeline to inspect the rain sequence.
 
@@ -52,7 +52,7 @@ npm start
 
 Open the address printed in the terminal, usually [127.0.0.1:3917](http://127.0.0.1:3917/). Keep the terminal open while working. Press **Ctrl+C** when the server is idle to stop it.
 
-The Windows launcher tries port 3927 if 3917 is busy. Use 3917 for the Instagram callback. You can set `SUNNY_PORT` before starting the server.
+The Windows launcher tries port 3927 if 3917 is busy. The direct Meta sign-in callback uses 3917. You can set `SUNNY_PORT` before starting the server.
 
 </details>
 
@@ -64,9 +64,10 @@ The Windows launcher tries port 3927 if 3917 is busy. Use 3917 for the Instagram
 | --- | --- |
 | Turn a brief into a storyboard | In **Agent settings**, connect Codex, Claude Code or OpenCode. Start with a topic, your own script or a research pitch. |
 | Change a single shot | Select its timeline clip and direct the edit. Review the preview before exporting. [Animation guide](CINEMA.md) |
-| Choose a look | Start with Sunny Original. The films were made with access to 99 additional style guides from the optional [Lemo-Opuscar library](https://github.com/lemomo-ai/lemo-opuscar). [Local setup and credits](docs/studio.md#visual-production-desk) |
+| Choose a look | Search Sunny Original and 99 styles from Lemo-Opuscar by Lemomo (LemoLab). [Style installation, credits and terms](docs/studio.md#visual-production-desk) |
 | Narrate a film | Add OpenAI, ElevenLabs, Google Cloud, Sarvam, an OpenAI-compatible server or a custom HTTP voice service. [Voice profiles](docs/voice-and-series.md) |
 | Produce a series | Reuse settings across episodes. Review each stage in **Manual** or configure **Autopilot** for delivery. [Series guide](docs/voice-and-series.md#make-a-series) |
+| Publish a finished cut | Open **YouTube** or **Instagram**. Use one Zernio key for up to two existing channels or keep your direct connections. [Connect channels](docs/studio.md#quick-connect-with-zernio) |
 
 New AI briefs need a configured provider. Connected tools can send data to their services and incur charges. Check destinations and visibility before enabling automatic publishing.
 

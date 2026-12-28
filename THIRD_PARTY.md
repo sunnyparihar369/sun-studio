@@ -5,11 +5,19 @@ The root MIT license covers the original Sunny Studio code. Dependencies and ext
 - [Remotion 4.0.550](https://github.com/remotion-dev/remotion/blob/v4.0.550/LICENSE.md) has separate eligibility and licensing terms for the core, CLI and player. Review those terms for your use.
 - Fontsource packages for Plus Jakarta Sans and JetBrains Mono carry OFL-1.1 metadata. See their installed license files for distribution requirements.
 - React, Three.js, Lucide, esbuild, Playwright Core and other runtime libraries are installed through npm. No installed dependency tree or browser is part of the source archive.
-- Optional [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE) references are credited to Lemomo (LemoLab), with Memphis Diorama by EianLu and Crayon World 3D by 2nd1st. The upstream project specifies different terms for code, docs and demo imagery. Its gallery is not bundled.
+- Sunny's local installer retrieves Lemo-Opuscar style references separately from GitHub. See [style library terms](#lemo-opuscar-style-library) below.
 - Optional external tools include [FFmpeg](https://ffmpeg.org/legal.html), [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync), [Earshot](https://github.com/Leonxlnx/earshot) and [Claude Video](https://github.com/bradautomates/claude-video). The installers and setup instructions describe the local dependencies.
 - The Sunny mark, petrol pump artwork, editorial guide and finance sample come from the source project.
 
 Review rights to any media, voice recordings, data or third-party templates you add before redistribution.
+
+## Lemo-Opuscar style library
+
+[Lemo-Opuscar by Lemomo (LemoLab)](https://github.com/lemomo-ai/lemo-opuscar). Copyright © 2026 SecondFirst Pty Ltd, trading as LemoLab. The library includes Memphis Diorama by EianLu, in Lemo-Opuscar by Lemomo (LemoLab), and Crayon World 3D by 2nd1st, in Lemo-Opuscar by Lemomo (LemoLab).
+
+The installer downloads unchanged files at [revision 439b98a](https://github.com/lemomo-ai/lemo-opuscar/tree/439b98af08b04400f8fd8a8dd19cd773c0c96532). Style guides use [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), licensable contributions to posters use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the project's metadata uses [MIT](https://github.com/lemomo-ai/lemo-opuscar/blob/439b98af08b04400f8fd8a8dd19cd773c0c96532/LICENSES/MIT.txt). The [upstream license](https://github.com/lemomo-ai/lemo-opuscar/blob/439b98af08b04400f8fd8a8dd19cd773c0c96532/LICENSE) includes additional permission for making films, including commercial films, and requires a separate license for incorporating the guides into a commercial product or service. The local installer grants no additional rights.
+
+Third-party material retains its own terms. Consult the [file-level notices](https://github.com/lemomo-ai/lemo-opuscar/blob/439b98af08b04400f8fd8a8dd19cd773c0c96532/REUSE.toml) and each [style's](https://github.com/lemomo-ai/lemo-opuscar/tree/439b98af08b04400f8fd8a8dd19cd773c0c96532/styles) `demo/CREDITS`. Sunny caches the upstream LICENSE, LICENSES and REUSE.toml with the downloaded library.
 
 ## Launch films and artwork
 

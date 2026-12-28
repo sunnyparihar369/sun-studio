@@ -1,11 +1,67 @@
 import React,{useState,useEffect} from 'react';
-import {ArrowUpRight,ArrowLeft,Check,Copy,LoaderCircle,Plus,Settings2,Upload,Unplug,LockKeyhole} from 'lucide-react';
+import {ArrowUpRight,ArrowLeft,Check,Copy,LoaderCircle,Plus,Settings2,Upload,Unplug,LockKeyhole,RefreshCw,Zap} from 'lucide-react';
 
 export function Network({name}){
  return name==='youtube'?<svg className="network" aria-hidden="true" viewBox="0 0 24 24"><rect x="0" y="4" width="24" height="16" rx="5" fill="#ff323e"/><path fill="white" d="M10 8v8l7-4z"/></svg>:
  <svg className="network" aria-hidden="true" viewBox="0 0 24 24"><defs><linearGradient id="igColor" x1=".05" y1="1" x2=".8" y2="0"><stop stopColor="#ffca4d"/><stop offset=".42" stopColor="#ff4057"/><stop offset=".75" stopColor="#d42fac"/><stop offset="1" stopColor="#8053fa"/></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#igColor)"/><g stroke="white" fill="none" strokeWidth="1.6"><rect x="5" y="5" width="14" height="14" rx="4.5"/><circle cx="12" cy="12" r="3.4"/></g><circle cx="16.3" cy="7.8" r="1" fill="white"/></svg>
 }
 const names={youtube:'YouTube',instagram:'Instagram'};
+function QuickSetup({back,submit,pending,replace}){
+ const [key,type]=useState('');
+ return <form className="appSetup quickSetup" onSubmit={ev=>{
+  ev.preventDefault();
+  if(!pending&&key.trim())submit('zernio-save',{key:key.trim()});
+ }}>
+  <button type="button" disabled={pending} onClick={back}><ArrowLeft/> All channels</button>
+  <h2><Zap/> Quick Connect</h2>
+  <ol>
+   <li><a target="_blank" rel="noreferrer" href="https://zernio.com/signup">Sign up for Zernio <ArrowUpRight/></a> or open your <a target="_blank" rel="noreferrer" href="https://zernio.com/dashboard">dashboard <ArrowUpRight/></a>.</li>
+   <li>Choose <strong>Connections → New Connection</strong>. Add YouTube or an Instagram Creator or Business account. Use Instagram Login to skip the Facebook Page.</li>
+   <li><a target="_blank" rel="noreferrer" href="https://zernio.com/dashboard/api-keys">Create an API key <ArrowUpRight/></a> with workspace access to Accounts, Billing and Publishing. Allow writing posts.</li>
+  </ol>
+  <p className="notice">Check your <a href="https://zernio.com/pricing" target="_blank" rel="noreferrer">free allowance</a> before connecting. Keep the workspace to two channels total. Stop if asked for payment.</p>
+  <fieldset disabled={pending}>
+   <label>Zernio API key<input required type="password" autoComplete="off" maxLength={1024} value={key} placeholder="Paste your key" onChange={e=>type(e.target.value)}/></label>
+   <p className="vaultNote"><LockKeyhole/> Sunny encrypts the key on this PC. Import only reads channel and billing details. If the free allowance is unclear, channels stay read-only.</p>
+   <button className="primary" disabled={pending||!key.trim()}>{pending?<LoaderCircle className="spin"/>:<Check/>}{pending?'Checking workspace…':replace?'Verify & replace key':'Verify & import channels'}</button>
+  </fieldset>
+ </form>
+}
+
+function QuickConnect({a,submit,go,disabled,remove,ask}){
+ const info=a.zernio;
+ const channels=a.destinations.filter(d=>d.provider==='zernio');
+ const configured=info?.configured;
+ const panel=React.useRef(null);
+ useEffect(()=>{
+  if(info?.publishingIssue)panel.current?.closest('[role="dialog"]')?.scrollTo({top:0});
+ },[info?.checkedAt]);
+ return <fieldset ref={panel} className="channelCard quickConnect" disabled={disabled}>
+  <div className="channelHeading">
+   <div className="quickMark"><Zap/></div>
+   <div><strong>Quick Connect</strong><small>Via Zernio · Instagram &amp; YouTube</small></div>
+   {configured&&(info.publishingIssue?<span className="readOnlyBadge">Read-only</span>:<span className="linked"><Check/> {info.count} / 2 used</span>)}
+  </div>
+  {configured?<>{info.publishingIssue&&<p role="status" className="notice"><strong>Publishing paused.</strong> {info.publishingIssue}</p>}
+  {channels.map(d=><div key={d.key} className="linkedAccount">
+   <Network name={d.platform}/><div><strong>{d.name}</strong><small>{names[d.platform]} · Zernio</small></div>
+  </div>)}
+  {!channels.length&&<p role="status">No active Instagram or YouTube channels. Reconnect them on Zernio, then refresh.</p>}
+  <p>Checked {new Date(info.checkedAt).toLocaleString()}. {!info.publishingIssue&&info.count===2?'Avoid adding more accounts. ':''}<a target="_blank" rel="noreferrer" href="https://zernio.com/dashboard">Manage in Zernio <ArrowUpRight/></a></p>
+  {remove==='zernio'?<>
+   <p>Forget the key and imported channels on this computer? Scheduled posts remain in Zernio.</p>
+   <div className="channelActions"><button onClick={()=>ask('')}>Cancel</button><button onClick={()=>submit('zernio-remove',{})}>Remove from Sunny</button></div>
+  </>:<div className="channelActions">
+   <button onClick={()=>ask('zernio')}>Disconnect</button>
+   <button onClick={()=>go('zernio')}>Replace key</button>
+   <button className="outline" onClick={()=>submit('zernio-sync',{})}><RefreshCw/> Refresh channels</button>
+  </div>}
+  </>:<>
+   <p>Import channels with one API key. Publish with up to two accounts under the free allowance.</p>
+   <button className="primary" onClick={()=>go('zernio')}><Plus/> Connect with Zernio</button>
+  </>}
+ </fieldset>
+}
 function AppSetup({platform,back,submit,redirect,pending}){
  const yt=platform==='youtube';
  const [id,setId]=useState(''),[secret,setSecret]=useState(''),[configId,setConfig]=useState(''),[token,setToken]=useState(''),[importing,mode]=useState(false),[err,warn]=useState(''),[copied,copy]=useState(false);
@@ -51,11 +107,13 @@ export function Channels({call,initial,change,disabled}){
  useEffect(()=>{refresh()},[]);
  const waiting=a?.waiting||a?.meta.waiting;
  useEffect(()=>{if(waiting){const t=setInterval(refresh,1600);return ()=>clearInterval(t)}},[!!waiting]);
- const go=platform=>{warn('');tell('');show(platform)};
+ const go=platform=>{warn('');tell('');ask('');show(platform)};
  async function submit(op,body){
   warn('');wait(true);
   try{
    const data=await call(op,body);apply(data);show('');ask('');
+   if(op.startsWith('zernio-'))tell(op==='zernio-remove'?'Zernio disconnected on this computer.':
+    data.zernio?.publishingIssue||!data.destinations.some(d=>d.provider==='zernio')?'':'Zernio channels refreshed. Select them in Publisher or Autopilot.');
    if(op==='setup-app'){
     if(body.platform==='youtube')choose(body.id.trim());
     tell('Setup saved. Select Connect '+names[body.platform]+' to sign in.');
@@ -74,13 +132,14 @@ export function Channels({call,initial,change,disabled}){
  }
  return <div className="channelHub">
  {!a&&!err&&<p>Reading connected accounts…</p>}
- {a&&(setup?<AppSetup key={setup} platform={setup} submit={submit} pending={busy||disabled} redirect={a.meta.redirect} back={()=>go('')}/>:<>
- <p>Connect where you want to publish. You’ll choose the accounts for each video in Publisher or Autopilot.</p>
+ {a&&(setup==='zernio'?<QuickSetup back={()=>go('')} submit={submit} pending={busy||disabled} replace={a.zernio?.configured}/>:setup?<AppSetup key={setup} platform={setup} submit={submit} pending={busy||disabled} redirect={a.meta.redirect} back={()=>go('')}/>:<>
  {note&&<p role="status" className="notice">{note}</p>}
  {disabled&&<p className="notice">Finish the current task to change accounts.</p>}
+ <QuickConnect a={a} disabled={disabled||busy||waiting} {...{submit,go,remove,ask}}/>
+ <h3 className="directTitle">Direct Connect</h3>
  {(initial==='instagram'?['instagram','youtube']:['youtube','instagram']).map(platform=>{
   const yt=platform==='youtube',name=names[platform],configured=yt?!!a.clients.length:a.meta.configured;
-  const attached=a.destinations.filter(d=>d.platform===platform),pending=yt?a.waiting:a.meta.waiting;
+  const attached=a.destinations.filter(d=>d.platform===platform&&d.provider!=='zernio'),pending=yt?a.waiting:a.meta.waiting;
   return <fieldset key={platform} className="channelCard" disabled={disabled||busy||waiting}>
   <div className="channelHeading"><Network name={platform}/><div><strong>{name}</strong><small>{yt?'Videos and Shorts':'Reels · Business or Creator'}</small></div>
   {attached.length>0&&<span className="linked"><Check/> {attached.length} connected</span>}</div>

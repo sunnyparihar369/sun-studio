@@ -1,9 +1,10 @@
 {
   "name": "sunny-studio",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "description": "Local production studio for scripting, animating, editing and publishing videos and Shorts",
   "scripts": {
+    "predesk": "node studio/setup.mjs",
     "desk": "node studio/server.mjs",
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
@@ -11,6 +12,7 @@
     "render:9x16": "remotion render src/index.ts FinanceShort9x16 out/sample-9x16.mp4 --concurrency=2",
     "still:16x9": "remotion still src/index.ts FinanceEpisode16x9 out/qa-16x9.png --frame=95",
     "still:9x16": "remotion still src/index.ts FinanceShort9x16 out/qa-9x16.png --frame=95",
+    "prestart": "node studio/setup.mjs",
     "start": "node studio/server.mjs",
     "test": "node --test \"studio/*.test.mjs\"",
     "doctor": "node studio/doctor.mjs",

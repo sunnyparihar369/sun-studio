@@ -217,18 +217,24 @@ function Publisher({close,job,archive,restore,locked}){
  const id=job.status==='done'&&job.id;
  const [a,account]=useState(),[p,set]=useState(),[d,edit]=useState(),[err,warn]=useState(''),[busy,wait]=useState(false),[review,approve]=useState(false),[ack,acknowledge]=useState('');
  const [keys,select]=useState([]),[caption,write]=useState(null),[consent,accept]=useState(false);
- const targets=(a?.destinations||[]).filter(t=>keys.includes(t.key)&&!p?.deliveries?.some(r=>r.key===t.key&&r.complete));
+ const [reelTime,setReelTime]=useState(null);
+ const targets=(a?.destinations||[]).filter(t=>keys.includes(t.key)&&!t.readOnly&&!p?.deliveries?.some(r=>r.key===t.key&&(r.complete||r.canCheck)));
  const yt=targets.some(t=>t.platform==='youtube'),ig=targets.some(t=>t.platform==='instagram');
  const destinations=targets.map(t=>t.key);
+ const canSchedule=ig&&targets.every(t=>t.platform!=='instagram'||t.provider==='zernio');
+ const scheduled=canSchedule&&reelTime!==null;
+ const future=!scheduled||Date.parse(reelTime)>Date.now()+60000;
  const pendingCaption=p?.deliveries?.find(r=>!r.complete&&r.caption&&destinations.includes(r.key))?.caption;
  const reelText=pendingCaption??caption??(d?.description||'').split(/\n\n0:00/)[0].slice(0,2200);
  const [manage,viewChannels]=useState(false);
  const flagged=job.critic?.blocked&&ack!==id;
  const refresh=()=>call('account').then(data=>{account(data);approve(false);accept(false);select(ks=>ks.filter(k=>data.destinations.some(t=>t.key===k)))}).catch(e=>warn(e.message));
- async function run(op){
+ async function run(op,key){
   warn('');wait(true);
   try{
-   const res=await call(op,{id,draft:d,revision:d?.revision,destinations,instagramNow:consent,caption:reelText,confirm:op==='publish'&&review,acknowledgeCritic:!!id&&ack===id});
+   const res=await call(op,{id,key,draft:d,revision:d?.revision,destinations,instagramNow:consent&&!scheduled,
+    reelWhen:scheduled&&reelTime?new Date(reelTime).toISOString():undefined,confirmReelSchedule:scheduled&&consent,
+    caption:reelText,confirm:op==='publish'&&review,acknowledgeCritic:!!id&&ack===id});
    set(res);if(!res.working&&!res.error||!d)edit(res.draft);
    if(op!=='status')approve(false);
    if(op==='publish')accept(false);
@@ -252,7 +258,7 @@ function Publisher({close,job,archive,restore,locked}){
  return <Window title="Publisher" close={close} wide>
  <button className="channelsLink" disabled={blocked||review} onClick={()=>viewChannels(true)}><Network name="youtube"/><Network name="instagram"/> Manage channels <ChevronRight/></button>
  {err&&<p className="error">{err}</p>}
- {id&&<Destinations accounts={a?.destinations} keys={keys} receipts={p?.deliveries} disabled={blocked||review} change={next=>{select(next);accept(false)}}/>}
+ {id&&<Destinations accounts={a?.destinations} keys={keys} receipts={p?.deliveries} disabled={blocked||review} checkStatus={key=>run('zernio-check',key)} change={next=>{select(next);accept(false);setReelTime(null)}}/>}
  {!id?<><p>Choose a saved cut to prepare a post. Upload is available once you export the MP4.</p>
  {archive.map(item=><button key={item.id} className="wide" disabled={locked} onClick={()=>restore(item)}><Play/><div>{item.title}<p>{item.movie?'MP4':'Preview'} · {date(item.time)}</p></div><ChevronRight/></button>)}</>:<>
  <div className="bar"><strong>{job.episode.title}</strong><small>{job.format} · {job.movie?'MP4':'Preview'}</small></div>
@@ -260,7 +266,10 @@ function Publisher({close,job,archive,restore,locked}){
  {p?.working&&<p className="working"><LoaderCircle className="spin"/>{p.working}</p>}
  {ig&&d&&<><label>Instagram caption · {reelText.length}/2200<textarea rows={4} maxLength={2200} value={reelText} disabled={blocked||review||!!pendingCaption} onChange={e=>write(e.target.value)}/></label>
  {pendingCaption&&<p>Resuming with the original caption.</p>}
- <InstagramConsent checked={consent} change={accept} disabled={blocked||review}/></>}
+ {canSchedule&&<label>Reel release<select disabled={blocked||review} value={scheduled?'schedule':'now'} onChange={e=>{setReelTime(e.target.value==='now'?null:'');accept(false)}}>
+  <option value="now">Public now</option><option value="schedule">Schedule with Zernio</option></select></label>}
+ {scheduled&&<label>Reel time · {Intl.DateTimeFormat().resolvedOptions().timeZone}<input type="datetime-local" disabled={blocked||review} value={reelTime} onChange={e=>{setReelTime(e.target.value);accept(false)}}/>{!future&&<small>Choose a time at least one minute ahead.</small>}</label>}
+ <InstagramConsent checked={consent} change={accept} disabled={blocked||review||!future} scheduled={scheduled}/></>}
  {d&&(yt||!ig)&&<>
  <h3>YouTube package</h3>
  {d.cover&&<a href={cover} download="thumbnail.jpg"><img className="cover" src={cover} alt="Download thumbnail"/></a>}
@@ -296,11 +305,11 @@ function Publisher({close,job,archive,restore,locked}){
  <label className="line"><input type="checkbox" checked={ack===id} onChange={ev=>acknowledge(ev.target.checked?id:'')}/> I reviewed these warnings and want to proceed manually</label></>}
  {p?.ready&&d&&targets.length>0&&<div className="footer multiReview">
  {review?<><div><strong>Confirm {targets.length} destination{targets.length===1?'':'s'}</strong>
- {targets.map(t=><p key={t.key}>{t.platform==='youtube'?label:'Public Reel now'} · {t.name} · {t.id}</p>)}
+ {targets.map(t=><p key={t.key}>{t.platform==='youtube'?label:scheduled?'Public Reel · '+new Date(reelTime).toLocaleString():'Public Reel now'} · {t.name} · {t.provider==='zernio'?'Zernio':'Direct'} · {t.id}</p>)}
  {yt&&<p>{d.title} {d.privacy==='schedule'&&new Date(d.when).toLocaleString()} · {d.skipCover?'Default thumbnail':'Custom thumbnail'}</p>}</div>
  <div className="row"><button onClick={()=>approve(false)}>Back</button><button className="primary" disabled={blocked||flagged} onClick={()=>run('publish')}><Send/> Confirm delivery</button></div></>:<>
  {yt&&!saved&&<p>Save your YouTube package before review.</p>}
- <button disabled={blocked||flagged||(yt&&(!saved||!d.kids||!d.synthetic||(d.privacy==='schedule'&&!d.when)))||(ig&&(!consent||!reelText.trim()))} onClick={()=>approve(true)} className="primary">Review delivery</button></>}
+ <button disabled={blocked||flagged||!future||(yt&&(!saved||!d.kids||!d.synthetic||(d.privacy==='schedule'&&!d.when)))||(ig&&(!consent||!reelText.trim()))} onClick={()=>approve(true)} className="primary">Review delivery</button></>}
  </div>}
  </Window>
 }

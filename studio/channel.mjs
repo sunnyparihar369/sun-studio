@@ -4,6 +4,7 @@ import http from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {apps} from './connected-apps.mjs';
 import {vault} from './vault.mjs';
+import {zernio} from './zernio.mjs';
 import {instagramAccounts,removeInstagram,metaStatus} from './instagram.mjs';
 import {OAuth2Client} from 'google-auth-library';
 import {check,read,save} from './research.mjs';
@@ -36,11 +37,13 @@ export function youtubeRecords(saved=read(session)){
 }
 export function account(){
  const channels=youtubeRecords().map(({channel})=>({...channel,platform:'youtube',key:'youtube:'+channel.id}));
- return {channel:channels[0],destinations:[...channels,...instagramAccounts()],clients:clients().map(({id,label})=>({id,label})),waiting:!!pending,notice,meta:metaStatus()};
+ const {destinations,...quick}=zernio.status();
+ return {channel:channels[0],destinations:[...channels,...instagramAccounts(),...destinations],zernio:quick,clients:clients().map(({id,label})=>({id,label})),waiting:!!pending,notice,meta:metaStatus()};
 }
 export function disconnect(key){
  const target=account().destinations.find(c=>c.key===key);
  check(target,'Select a connected account.');
+ check(target.provider!=='zernio','Remove the Zernio connection from Quick Connect.');
  if(target.platform==='instagram')return removeInstagram(target.id);
  save(session,{accounts:youtubeRecords().filter(c=>c.channel.id!==target.id)});
  notice='';

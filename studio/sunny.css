@@ -174,6 +174,18 @@ main .library,main .crew{padding-inline:var(--gutter)}
  .crew .bar{min-height:36px}
 }
 .channelHub{font-weight:500;line-height:1.5}
+.channelHub .quickConnect.channelCard{background:linear-gradient(110deg,#26231d,#17181c);border-color:#645137}
+.quickConnect .quickMark{display:grid;place-items:center;background:#ffc25b;color:#251904;border-radius:10px;width:34px;height:34px;flex-shrink:0}
+.quickMark svg{width:19px;height:19px}
+.quickConnect a{color:#ffce7b;white-space:nowrap}
+.quickConnect a svg,.quickSetup h2 svg{width:14px;height:14px;vertical-align:middle}
+.quickConnect .linkedAccount .network{width:22px;height:22px}
+.channelHub .directTitle{margin:22px 0 0;font-size:14px;letter-spacing:0}
+.channelHub .channelCard,.channelHub .appSetup fieldset{min-width:0}
+.quickConnect .channelHeading{flex-wrap:wrap}
+.quickConnect .readOnlyBadge{color:#ffce7b;font-weight:600;font-size:13px;margin-left:auto}
+.quickConnect .notice strong{color:#ffce7b}
+.channelHub .quickSetup li{margin-bottom:14px}
 .channelHub .channelCard{padding:16px;background:#141518;border:1px solid #35363e;border-radius:13px;margin-top:12px;display:block}
 .channelHub .channelHeading,.linkedAccount,.channelActions,.appSetup h2,.redirectLine,.vaultNote,.channelsLink{display:flex;gap:10px;align-items:center}
 .channelHub .channelHeading .network{width:31px;height:31px}

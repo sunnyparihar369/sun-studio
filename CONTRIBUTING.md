@@ -14,6 +14,8 @@ Use a clean development copy with Node.js 22.14 or later. Run `npm ci`, `npm run
 
 Test changes in both orientations. Check keyboard controls and narrow screens. The optional helper tests can be enabled with `SUNNY_TEST_EXTRAS=1` when the local tools are installed.
 
+Set `LEMO_OPUSCAR_HOME` to an empty directory to run without downloading any styles, as CI does. To update the style snapshot, review the upstream files and terms at a fixed commit, then run `node scripts/lock-styles.mjs /path/to/lemo-opuscar` on that checkout. Update the pinned credits, run the tests and check all 100 styles in a fresh installation.
+
 - `studio/app.jsx` contains the production workspace.
 - `studio/server.mjs` runs the local server, approvals and production tasks.
 - `src/` contains the Remotion compositions and shared rendering components.

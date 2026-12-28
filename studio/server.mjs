@@ -1,7 +1,7 @@
 import {directions as explainerDirections} from './explainer-directions.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import {styleLibrary} from './style-library.mjs';
 import http from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -24,6 +24,7 @@ import {available as postReady,applyMix,design,critique,generateEffects} from '.
 import {specification,batches,maxShots,timeScript,verifyMovie} from './spec.mjs';
 import {engines,scriptPlan,shotFields,filmPrompt,attachShot} from './film.mjs';
 import {overview,handle,publishAutomatic} from './publisher.mjs';
+import {zernio} from './zernio.mjs';
 import {instagramToken,callback as metaCallback,finishMeta} from './instagram.mjs';
 import {chooseDestinations} from './destinations.mjs';
 import {account,tokenFor} from './channel.mjs';
@@ -36,7 +37,6 @@ const gates=approvals();
 let chat;
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
-const lib=process.env.LEMO_OPUSCAR_HOME || path.join(os.homedir(),'lemo-opuscar');
 const read=p=>fs.readFileSync(p,'utf8');
 const json=p=>JSON.parse(read(p));
 const write=atomicSave;
@@ -44,11 +44,7 @@ const output='out/desk';
 fs.mkdirSync(output,{recursive:true});
 const queue=seriesQueue(output+'/series.json',write);
 await build({entryPoints:['studio/app.jsx'],bundle:true,minify:true,outdir:'studio/dist',loader:{'.woff2':'file'},define:{'process.env.NODE_ENV':'"production"'}});
-const styleRoot=path.join(lib,'styles');
-const catalogue=(fs.existsSync(styleRoot)?fs.readdirSync(styleRoot):[]).filter(k=>/^[a-z0-9-]+$/.test(k)&&fs.existsSync(path.join(lib,'styles',k,'style.json'))).flatMap(k=>{try{
- const {en,category_en,uses,num}=json(path.join(lib,'styles',k,'style.json'));
- return [{slug:k,name:en,group:category_en,uses,num}]}catch{console.warn('Skipping unreadable style',k);return []}
-}).sort((a,b)=>Number(a.num)-Number(b.num));
+const {catalogue,guide:styleGuide,poster:stylePoster}=styleLibrary();
 const styles=new Map(catalogue.map(x=>[x.slug,x]));
 const episodes=fs.readdirSync('episodes').filter(f=>f.endsWith('.json'));
 const templates=episodes.flatMap(file=>{
@@ -131,7 +127,7 @@ const revise=revisions({
  programShot,
  verify,verifyArt,styleGuide:slug=>{
   check(slug==='original'||styles.has(slug),'Select a valid style.');
-  return slug==='original'?'Original editorial vector graphics':read(path.join(lib,'styles',slug,'STYLE.md'));
+  return slug==='original'?'Original editorial vector graphics':styleGuide(slug);
  },
  async voice(episode,voice,pace){
   const dir=output+'/'+episode.id;
@@ -247,7 +243,7 @@ async function produce(options,dir,automatic=false){
  const record={writing:brief?writing.map(n=>'yt-'+n):['yt-script'],source:brief?'Generated script':'Existing opening only'};
  let art,alternatives=[];
  const explainer=explainerDirections[spec.explainer];
- const guide=style==='original'?(creative?'Choose a coherent visual language for this brief. Specify the recurring subject, scale, palette and lighting motivation. Carry these choices across cuts while varying the viewpoint.':'Contemporary editorial illustration, dark navy, vivid orange, cream typography.'):read(path.join(lib,'styles',style,'STYLE.md'));
+ const guide=style==='original'?(creative?'Choose a coherent visual language for this brief. Specify the recurring subject, scale, palette and lighting motivation. Carry these choices across cuts while varying the viewpoint.':'Contemporary editorial illustration, dark navy, vivid orange, cream typography.'):styleGuide(style);
  const topic=brief||e.title;
  state.live.topic=topic;
  const text=()=>e.scenes.map(s=>s.narration);
@@ -575,7 +571,14 @@ async function fly(settings,dir){
  const beforeUpload=()=>allowUpload(state,gates,guard,progress);
  const published=await automate(settings,{
   dir,guard,progress,history,styles:['original',...styles.keys()],
-  authenticate:async()=>{check((await voiceList(!settings.voice.startsWith('tts-'))).some(v=>v.id===settings.voice),'Voice no longer available.');for(const dest of chooseDestinations(settings.destinations,account().destinations,settings.instagramNow)){guard();await (dest.platform==='youtube'?tokenFor(dest.id):instagramToken(dest.id))}},
+  authenticate:async()=>{
+   check((await voiceList(!settings.voice.startsWith('tts-'))).some(v=>v.id===settings.voice),'Voice no longer available.');
+   for(const dest of chooseDestinations(settings.destinations,account().destinations,settings.instagramNow)){
+    guard();
+    if(dest.provider==='zernio')await zernio.authorize(dest);
+    else await (dest.platform==='youtube'?tokenFor(dest.id):instagramToken(dest.id));
+   }
+  },
   build:async plan=>{
    guard();Object.assign(state,{style:plan.style,topic:plan.topic,reason:plan.reason,phase:'Producing · '+plan.topic});
    await produce({...settings,...plan},dir,true);
@@ -725,6 +728,7 @@ http.createServer(async(req,res)=>{
    }
    if(u==='/skills')return reply(await workbench(body,history()));
    if(u.startsWith('/yt/')){
+    if(busy&&state.mode==='auto')check(!u.startsWith('/yt/zernio-'),'Stop Autopilot before changing Zernio settings.');
     if(busy&&state.mode==='auto')check(!['/yt/publish','/yt/save','/yt/package','/yt/connect','/yt/setup-app','/yt/connect-meta','/yt/import-meta','/yt/disconnect','/yt/scan','/yt/configure','/yt/track-channel','/yt/refresh-channels'].includes(u),'Stop Autopilot before starting another action.');
     return reply(await handle(u.slice(4),body));
    }
@@ -773,7 +777,7 @@ http.createServer(async(req,res)=>{
   if(/^\/out\/desk\/[a-f0-9-]{36}\/critic\/sheet\.jpg$/.test(u))return sendFile(req,res,u.slice(1));
   if(/^\/out\/desk\/[a-f0-9-]{36}\/cover\.jpg$/.test(u))return sendFile(req,res,u.slice(1));
   if(u.startsWith('/episode/')&&episodes.includes(u.slice(9)))return reply(loadEpisode(u.slice(9)));
-  if(/^\/poster\/[a-z0-9-]+$/.test(u)&&styles.has(u.slice(8)))return sendFile(req,res,path.join(lib,'styles',u.slice(8),'poster.jpg'));
+  if(/^\/poster\/[a-z0-9-]+$/.test(u)&&styles.has(u.slice(8)))return sendFile(req,res,stylePoster(u.slice(8)));
   if(/^\/out\/([a-f0-9-]{36}-(16x9|9x16)\.mp4|desk\/[a-f0-9-]{36}\/episode\.json)$/.test(u))return sendFile(req,res,u.slice(1));
   if(/^\/(audio|sfx|assets)\/[a-zA-Z0-9_./-]+\.(wav|mp3|png|jpg)$/.test(u)&&!u.includes('..'))return sendFile(req,res,'public'+u);
   if(portraits.has(u))return sendFile(req,res,'studio'+u);

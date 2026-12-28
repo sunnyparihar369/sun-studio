@@ -5,6 +5,7 @@ import {chromium} from 'playwright-core';
 import {browser as browserPath} from './browser.mjs';
 import {createHash} from 'node:crypto';
 import {setupApp} from './connected-apps.mjs';
+import {assertSchedule,refreshZernio,sendZernio,zernio} from './zernio.mjs';
 import {providerStatus} from './providers.mjs';
 import {beginMeta,connectMetaToken,instagramToken,reel,checkCaption} from './instagram.mjs';
 import {chooseDestinations,receiptPath,receipts,deliverAll} from './destinations.mjs';
@@ -159,7 +160,9 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
  const {root,file,ready,meta,e}=info(id),d=read(root+'package.json');
  check(!meta.critic?.blocked||(!automatic&&body.acknowledgeCritic===true),'Review the Video Critic warnings before publishing.');
  check(ready&&(automatic||body.confirm===true),'Prepare and review the finished MP4 first.');
- const targets=chooseDestinations(body.destinations,account().destinations,body.instagramNow);
+ const reelWhen=body.reelWhen?assertSchedule(body.reelWhen):undefined;
+ if(reelWhen)check(!automatic&&body.confirmReelSchedule===true,'Confirm the public Reel schedule.');
+ const targets=chooseDestinations(body.destinations,account().destinations,body.instagramNow,reelWhen);
  const pending=targets.filter(t=>!read(receiptPath(root,t))?.complete);
  check(pending.length,'Already delivered to every selected account.');
  let cover,data;
@@ -178,18 +181,28 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
    check(account().destinations.some(d=>d.key===key),'Account disconnected.');
   };
   const p=receiptPath(root,dest);
-  const record=read(p,{channelId,revision:d?.revision,privacy:platform==='instagram'?'public':d.privacy});
+  const record=read(p,{channelId,provider:dest.provider||'direct',revision:d?.revision,privacy:platform==='instagram'?'public':d.privacy});
   check(!record.complete&&record.channelId===channelId,'Account changed or upload already complete.');
+  check((record.provider||'direct')===(dest.provider||'direct'),'Resume with the original connection for this channel.');
   const commit=()=>save(p,record);
   if(platform==='instagram'){
    const seconds=e.scenes.reduce((n,s)=>n+Math.max(15,Math.round(s.durationSec*e.fps)),0)/e.fps;
    check(seconds>=3&&seconds<=900&&fs.statSync(file).size<=1000000000,'A Reel needs a 3 second to 15 minute MP4 up to 1 GB.');
-   const token=await instagramToken(channelId);
    record.caption??=body.caption.trim();
    check(record.caption===body.caption.trim(),'Resume with the caption used for this account.');
-   await reel({id:channelId,token,record,commit,file,caption:record.caption,progress:note,guard:verify});
   }else{
    check(record.revision===d.revision,'Resume with the original YouTube package.');
+  }
+  if(dest.provider==='zernio'){
+   const auth=await zernio.authorize(dest);
+   return sendZernio({dest,file,cover:platform==='youtube'&&!d.skipCover?root+'cover.jpg':undefined,
+    data,scheduledFor:platform==='instagram'?reelWhen:data.status.publishAt,
+    record,commit,progress:note,guard:verify,auth});
+  }
+  if(platform==='instagram'){
+   const token=await instagramToken(channelId);
+   await reel({id:channelId,token,record,commit,file,caption:record.caption,progress:note,guard:verify});
+  }else{
    const token=await tokenFor(channelId);
    const request=(...args)=>{verify();return requestYT(...args)};
    await transfer({file,commit,record,token,data,progress:note,request});
@@ -287,7 +300,18 @@ export async function handle(op,b){
  if(op==='configure'){configure(b);return report()}
  if(op==='scan'){startScan();return report()}
  if(op==='connect')return connect(b.client);
- if(['setup-app','connect-meta','import-meta','disconnect'].includes(op))check(![...tasks.values()].some(t=>t.working),'Wait for Publisher to finish.');
+ if(op.startsWith('zernio-')||['setup-app','connect-meta','import-meta','disconnect'].includes(op))check(![...tasks.values()].some(t=>t.working),'Wait for Publisher to finish.');
+ if(['zernio-save','zernio-sync','zernio-remove'].includes(op)){
+  const current=account();
+  check(!current.waiting&&!current.meta.waiting,'Finish the current sign-in first.');
+  if(op==='zernio-remove')zernio.disconnect();
+  else if(op==='zernio-sync')await zernio.sync();
+  else{
+   check(typeof b.key==='string','Enter your Zernio API key.');
+   await zernio.sync(b.key);
+  }
+  return account();
+ }
  if(op==='setup-app'){
   const a=account();
   check(!a.waiting&&!a.meta.waiting,'Finish the current sign-in first.');
@@ -298,6 +322,18 @@ export async function handle(op,b){
  if(op==='disconnect'){disconnect(b.key);return account()}
  if(op==='account')return account();
  const id=b.id;folder(id);
+ if(op==='zernio-check'){
+  const dest=account().destinations.find(t=>t.key===b.key&&t.provider==='zernio');
+  check(dest,'Reconnect this channel first.');
+  const path=receiptPath(folder(id),dest),record=read(path);
+  check(record?.zernio?.postId&&record.channelId===dest.id,'No Zernio receipt for this account.');
+  tasks.set(id,{working:'Checking Zernio delivery'});
+  try{
+   const call=zernio.readPost(dest);
+   await refreshZernio({call,dest,record,commit:()=>save(path,record)});
+  }finally{tasks.delete(id)}
+  return status(id);
+ }
  if(['package','save','publish'].includes(op)){
   check(!tasks.get(id)?.working,'This agent is already busy.');
   action(id,op,b);

@@ -24,4 +24,6 @@ if (!browser()) {
   console.log('Checking the Remotion headless browser. A download may be required.');
   run(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'browser', 'ensure']);
 }
+const { prepareStyles } = await import('./style-library.mjs');
+await prepareStyles();
 console.log('Sunny Studio is ready.');

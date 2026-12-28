@@ -71,6 +71,8 @@
 .targetRow span{min-width:0;overflow-wrap:anywhere}
 .agency .targetRow small{display:block;color:#aeb4be;font-size:11px;margin-top:4px}
 .agency .targetRow a{color:#cbff8a}
+.agency .targetRow .receiptCheck{display:block;font-size:11px;color:#ffcb70;margin:3px 0;padding:4px 0}
+.agency .targetRow>small{max-width:45%;overflow-wrap:anywhere}
 .agency .connect summary{cursor:pointer;font-weight:650;padding:6px 0;font-size:13px}
 .agency .connect code{overflow-wrap:anywhere}
 .agency .reelConsent{color:#fdcd83;line-height:1.5}
