@@ -1,6 +1,6 @@
 {
   "name": "sunny-studio",
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "private": true,
   "description": "Local production studio for scripting, animating, editing and publishing videos and Shorts",
   "scripts": {
