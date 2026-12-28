@@ -36,8 +36,7 @@ Copy the prompt below into Codex, Claude Code, or another coding agent running o
 ```text
 Install Sun Studio on this computer and open it for me.
 
-1. Check my OS and look for an existing installation, including older
-   copies in a sunny-studio folder.
+1. Check my OS and look for an existing Sun Studio installation.
    Preserve my projects, settings, and local edits. For a fresh install,
    clone or download https://github.com/sunnyparihar369/sun-studio
    into a new folder.
