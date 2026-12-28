@@ -37,14 +37,14 @@ function Words({f,text,x=0,y=0,width=1920,size=108,color=white,center=false,weig
  </div>
 }
 function Mark({f,final=false}){
- const a=ease(f,0,18),b=smooth(f,6,24),x=960-433*b;
+ const a=ease(f,0,18),b=smooth(f,6,24),x=960-362*b;
  return <AbsoluteFill style={{overflow:'hidden'}}>
  <OrbitLines f={f}/>
  <div style={{...box(0,0,1920,1080),transform:tx(0,-38*b,.98+.043*(1-Math.exp(-f/50)))}}>
  <div style={{...box(0,456,1920,174),clipPath:'inset(0 '+(100-100*b)+'% 0 0)'}}>
-  <div style={{...box(653,0),fontSize:142,letterSpacing:'-.078em',fontWeight:795,lineHeight:1.15,transform:tx(211*(1-b),0)}}>Sunny <span style={{fontWeight:510}}>Studio</span></div>
+  <div style={{...box(724,0),fontSize:142,letterSpacing:'-.078em',fontWeight:795,lineHeight:1.15,transform:tx(211*(1-b),0)}}>Sun <span style={{fontWeight:510}}>Studio</span></div>
  </div>
- <Img src={staticFile('sunny.svg')} style={{...box(x-106,434,212,212),opacity:r(f,0,5),transform:tx(0,0,1+2.7*(1-a),-85*(1-a))}}/>
+ <Img src={staticFile('sun.svg')} style={{...box(x-106,434,212,212),opacity:r(f,0,5),transform:tx(0,0,1+2.7*(1-a),-85*(1-a))}}/>
  <div style={{...box(0,691,1920,64),...align,gap:22,opacity:ease(f,15,32),transform:tx(0,25*(1-ease(f,15,32))),fontWeight:510,fontSize:43,letterSpacing:'-.035em'}}>
  {final?<><span style={{color:gold}}>Make it yours.</span><span style={{color:'#ffe4ae88'}}> / </span><span>Open source under MIT</span></>:<>An open-source animation studio</>}
  </div>

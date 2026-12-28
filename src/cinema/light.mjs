@@ -1,5 +1,5 @@
 // Procedural astronomical and marine studies. The only persistent data is
-// a seeded terrain field. Every frame is independently seekable in Sunny.
+// a seeded terrain field. Every frame is independently seekable in Sun Studio.
 const {sin:S,cos:C,exp:E,pow:P,sqrt:Q,abs:A,PI,min,max,floor:F}=Math, tau=2*PI;
 const clamp=x=>max(0,min(1,x)),lerp=(a,b,x)=>a+(b-a)*x;
 const smooth=x=>(x=clamp(x),x*x*(3-2*x));

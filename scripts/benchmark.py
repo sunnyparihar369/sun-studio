@@ -10,13 +10,13 @@ from pathlib import Path
 from render_episode import ROOT
 
 episode = json.loads((ROOT / 'episodes/sample-petrol-pump.json').read_text(encoding='utf8'))
-episode.update(id='sunny-export-check', fps=30, quality=480)
+episode.update(id='sun-export-check', fps=30, quality=480)
 episode['scenes'] = episode['scenes'][:2]
 folder = ROOT / 'out' / episode['id']
 folder.mkdir(exist_ok=True, parents=True)
-audio = ROOT / 'public/audio/sunny-export-check'
+audio = ROOT / 'public/audio/sun-export-check'
 audio.mkdir(exist_ok=True, parents=True)
-clip = 'audio/sunny-export-check/fixture.wav'
+clip = 'audio/sun-export-check/fixture.wav'
 with wave.open(str(ROOT / 'public' / clip), 'wb') as f:
     f.setparams((1, 2, 24000, 0, 'NONE', ''))
     f.writeframes(b''.join(struct.pack('<h', round(1200*math.sin(i*.051))) for i in range(9000)))
@@ -47,7 +47,7 @@ for name, misses in [('cold', 2), ('warm', 0), ('mix', 0), ('one-shot', 1)]:
     row = {'case': name, 'visualRenders': count, 'seconds': round(time.monotonic()-start, 2)}
     print(row, flush=True)
     assert count == misses, result.stdout[-1500:]
-    movie = ROOT / 'out/sunny-export-check-16x9.mp4'
+    movie = ROOT / 'out/sun-export-check-16x9.mp4'
     streams = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))['streams']
     assert {s['codec_type'] for s in streams} == {'audio','video'}
     assert all(abs(float(s['duration'])-1.2)<.045 for s in streams)

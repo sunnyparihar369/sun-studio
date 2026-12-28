@@ -1,6 +1,6 @@
 {
   "id": "arc55",
-  "title": "ARC 55 | Sunny Optics",
+  "title": "ARC 55 | Sun Optics",
   "channelHandle": "",
   "fps": 30,
   "quality": 1080,
@@ -39,7 +39,7 @@
       },
       "art": {
         "title": "ARC 55",
-        "focus": "Sunny Optics",
+        "focus": "Sun Optics",
         "background": "#070910",
         "face": "sans",
         "ink": "#ffffff",

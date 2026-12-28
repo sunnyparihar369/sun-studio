@@ -15,7 +15,7 @@ const ig={...yt,id:'account2',platform:'instagram',platformUserId:'56789',userna
 const seed=()=>({'/billing':structuredClone(billing),'/usage':structuredClone(usage),'/accounts':{data:[yt,ig],pagination:{hasMore:false,nextCursor:null}}});
 const fakeKey='local-fixture-'+String(1234);
 function fixture(t){
-  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sunny-zernio-'))+'/';
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sun-zernio-'))+'/';
   t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
   const file=folder+'video.mp4',cover=folder+'cover.jpg';
   fs.writeFileSync(file,'test video');fs.writeFileSync(cover,'test cover');

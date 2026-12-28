@@ -15,7 +15,7 @@ if errorlevel 1 (
 set "STUDIO_URL="
 for /f "delims=" %%i in ('node studio/open.mjs') do set "STUDIO_URL=%%i"
 if not defined STUDIO_URL (
-  echo Could not start Sunny Studio. Check out\desk-error.log
+  echo Could not start Sun Studio. Check out\desk-error.log
   pause
   exit /b 1
 )

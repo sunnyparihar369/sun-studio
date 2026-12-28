@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inventory,guide,hooks,retention,pacing,edits,boundaries} from './skills.mjs';
@@ -5,7 +6,7 @@ import {compareUploads} from './research.mjs';
 import {seo} from './publisher.mjs';
 import {workbench} from './workbench.mjs';
 
-const extras=process.env.SUNNY_TEST_EXTRAS==='1';
+const extras=studioSetting('TEST_EXTRAS')==='1';
 if(!extras)process.env.PAISA_SKILLS_DIR='out/no-optional-skills';
 const episode={fps:30,title:'A sample',scenes:Array.from({length:8},(_,i)=>({durationSec:6,chapter:'Scene '+i,narration:'Sample cost '+(i+1)}))};
 test('All local guides load, script formulas are available, file names are allowlisted',{skip:!extras},()=>{

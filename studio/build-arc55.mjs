@@ -14,12 +14,12 @@ const prefix='public/motion/'+motion.hash;
 const track=JSON.parse(gunzipSync(readFileSync(prefix+'.json.gz')));
 mkdirSync('public/foley',{recursive:true});
 writeFileSync('public/foley/arc55.wav',mechanics(frames/fps));
-const ep={id:'arc55',title:'ARC 55 | Sunny Optics',channelHandle:'',fps,quality:1080,format,animation:'preset',speechMode:'off',
+const ep={id:'arc55',title:'ARC 55 | Sun Optics',channelHandle:'',fps,quality:1080,format,animation:'preset',speechMode:'off',
  scenes:[{id:'prime',chapter:'ARC 55',type:'hook',durationSec:frames/fps,cleanPlate:true,
   narration:'Eleven blades. A fifty-five millimeter prime.',transition:'cut',data:{headline:'ARC 55'},
   sfx:[{atSec:0,volume:.87,file:'foley/arc55.wav',effect:'mechanics'}],
   film:{number:1,beat:'Open the iris, pull focus and separate the optical assembly.',set:'',action:'',light:'',camera:'',backdrop:'',foreground:''},
-  art:{title:'ARC 55',focus:'Sunny Optics',background,face:'sans',ink:'#ffffff',accent:'#ff591d',motion:'custom',image:'/motion/'+motion.hash+'.png'},
+  art:{title:'ARC 55',focus:'Sun Optics',background,face:'sans',ink:'#ffffff',accent:'#ff591d',motion:'custom',image:'/motion/'+motion.hash+'.png'},
   motionCode:{code,format,attempt:1,review:'ARC 55 • Procedural optics',...motion}
  }]};
 writeFileSync(path+'/'+format+'.json',JSON.stringify(ep,null,2)+'\n');

@@ -27,7 +27,7 @@ try {
     if ($LASTEXITCODE) { throw 'Dependency installation failed' }
     & $python -u scripts/sound_bank.py
     if ($LASTEXITCODE) { throw 'Sound bank build failed' }
-    Write-Output 'Ready. Restart Sunny Studio to load the new sound bank.'
+    Write-Output 'Ready. Restart Sun Studio to load the new sound bank.'
 } finally {
     Pop-Location
 }

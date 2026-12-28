@@ -12,7 +12,7 @@ const services={
 const fresh=kind=>({kind,...services[kind]});
 export function VoiceProfiles({api,config,voices,list,voice,select,busy}){
  const [form,set]=useState(null),[error,warn]=useState(''),[working,wait]=useState(false);
- const [text,edit]=useState('Welcome to Sunny Studio. Let’s tell a story.'),[preview,play]=useState(null);
+ const [text,edit]=useState('Welcome to Sun Studio. Let’s tell a story.'),[preview,play]=useState(null);
  const current=voices.find(v=>v.id===voice);
  const field=k=>({value:form[k]??'',onChange:e=>set({...form,[k]:e.target.value})});
  const lock=busy||working;

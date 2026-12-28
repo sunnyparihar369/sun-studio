@@ -174,7 +174,7 @@ function MotionSource({motion,single}){
  <div className="row">
  <button disabled={code===motion.code||!code.trim()} onClick={()=>single('sourceCode',code)}>Preview code edit</button>
  <button onClick={()=>edit(motion.code)}>Revert</button>
- <a download={'sunny-'+(motion.spatial?'3d':'2d')+'-shot.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(code)}>Save source</a>
+ <a download={'sun-'+(motion.spatial?'3d':'2d')+'-shot.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(code)}>Save source</a>
  </div>
  <label>Load shot source<input type="file" accept=".txt,.js" onChange={async e=>{
   const f=e.target.files?.[0];if(!f)return;

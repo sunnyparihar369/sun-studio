@@ -13,11 +13,11 @@ for(const [key,name] of Object.entries({
  if(existsSync(name))copyFileSync(name,publicDir+'/'+key+'.mp4');
  if(!existsSync(publicDir+'/'+key+'.mp4'))throw Error('Missing studio excerpt '+name);
 }
-copyFileSync('studio/sunny.svg',publicDir+'/sunny.svg');
+copyFileSync('studio/sun.svg',publicDir+'/sun.svg');
 const props=path+'/props.json';
 writeFileSync(props,'{}');
 const cuts=[0,255,450,795,1035,1185,1560,1680];
 const jobs=cuts.slice(1).map((end,i)=>({id:'reel-'+i,range:[cuts[i],end-1],output:path+'/edit/reel-'+i+'.mp4',cached:path+'/edit/reel-'+i+'.cache.mp4'}));
-const manifest={compositionId:'SunnyLaunch',publicDir,props,concurrency:3,spatial:false,jobs};
+const manifest={compositionId:'SunLaunch',publicDir,props,concurrency:3,spatial:false,jobs};
 writeFileSync(path+'/jobs.json',JSON.stringify(manifest,null,2));
 for(const job of jobs)writeFileSync(path+'/'+job.id+'.json',JSON.stringify({...manifest,jobs:[job]}));

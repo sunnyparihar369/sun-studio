@@ -22,7 +22,7 @@ function QuickSetup({back,submit,pending,replace}){
   <p className="notice">Check your <a href="https://zernio.com/pricing" target="_blank" rel="noreferrer">free allowance</a> before connecting. Keep the workspace to two channels total. Stop if asked for payment.</p>
   <fieldset disabled={pending}>
    <label>Zernio API key<input required type="password" autoComplete="off" maxLength={1024} value={key} placeholder="Paste your key" onChange={e=>type(e.target.value)}/></label>
-   <p className="vaultNote"><LockKeyhole/> Sunny encrypts the key on this PC. Import only reads channel and billing details. If the free allowance is unclear, channels stay read-only.</p>
+   <p className="vaultNote"><LockKeyhole/> Sun Studio encrypts the key on this PC. Import only reads channel and billing details. If the free allowance is unclear, channels stay read-only.</p>
    <button className="primary" disabled={pending||!key.trim()}>{pending?<LoaderCircle className="spin"/>:<Check/>}{pending?'Checking workspace…':replace?'Verify & replace key':'Verify & import channels'}</button>
   </fieldset>
  </form>
@@ -50,7 +50,7 @@ function QuickConnect({a,submit,go,disabled,remove,ask}){
   <p>Checked {new Date(info.checkedAt).toLocaleString()}. {!info.publishingIssue&&info.count===2?'Avoid adding more accounts. ':''}<a target="_blank" rel="noreferrer" href="https://zernio.com/dashboard">Manage in Zernio <ArrowUpRight/></a></p>
   {remove==='zernio'?<>
    <p>Forget the key and imported channels on this computer? Scheduled posts remain in Zernio.</p>
-   <div className="channelActions"><button onClick={()=>ask('')}>Cancel</button><button onClick={()=>submit('zernio-remove',{})}>Remove from Sunny</button></div>
+   <div className="channelActions"><button onClick={()=>ask('')}>Cancel</button><button onClick={()=>submit('zernio-remove',{})}>Remove from Sun Studio</button></div>
   </>:<div className="channelActions">
    <button onClick={()=>ask('zernio')}>Disconnect</button>
    <button onClick={()=>go('zernio')}>Replace key</button>
@@ -80,7 +80,7 @@ function AppSetup({platform,back,submit,redirect,pending}){
  <h2><Network name={platform}/> Set up {names[platform]}</h2>
  {!yt&&<div className="tabs">{['Meta app','Access token'].map((t,i)=><button key={t} type="button" className={!!i===importing?'on':''} onClick={()=>mode(!!i)}>{t}</button>)}</div>}
  <fieldset disabled={pending}>
- {importing?<><p>Use a Meta user access token from your own app. Sunny Studio will find the professional Instagram accounts linked to the Pages you manage.</p>
+ {importing?<><p>Use a Meta user access token from your own app. Sun Studio will find the professional Instagram accounts linked to the Pages you manage.</p>
  <label>Meta user access token<input required type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/></label></>:<>
  <ol>{yt?<><li><a target="_blank" rel="noreferrer" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Enable YouTube Data API v3 <ArrowUpRight/></a> in your Google Cloud project.</li>
  <li>Configure the consent screen. In <a target="_blank" rel="noreferrer" href="https://console.cloud.google.com/auth/clients">Google Auth Platform <ArrowUpRight/></a> create a <strong>Desktop app</strong> OAuth client and download the JSON.</li>
@@ -124,7 +124,7 @@ export function Channels({call,initial,change,disabled}){
   const tab=window.open('about:blank','_blank');
   try{
    wait(true);warn('');tell('');
-   if(!tab)throw Error('Allow pop-ups for Sunny Studio and try again.');
+   if(!tab)throw Error('Allow pop-ups for Sun Studio and try again.');
    tab.opener=null;
    const {url}=await call(yt?'connect':'connect-meta',yt?{client:client||a.clients[0].id}:{});
    tab.location.replace(url);await refresh();

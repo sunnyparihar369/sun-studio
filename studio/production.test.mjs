@@ -33,7 +33,7 @@ test('hand edits compile inside the worker and update only the requested scene',
  assert.equal(motion.analysis.samples.length,12);
 });
 test('the queue recovers completed exports and retains no API key or publish setting',t=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sunny-series-'));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sun-series-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const file=path.join(dir,'queue.json');
  const open=()=>seriesQueue(file,(p,data)=>fs.writeFileSync(p,JSON.stringify(data)));

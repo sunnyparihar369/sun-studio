@@ -11,13 +11,13 @@ const checks = {
   'Python for video export':
     spawnSync('python', ['--version'], { windowsHide: true, stdio: 'ignore' }).status === 0,
   'FFmpeg and FFprobe for video export': has('ffmpeg') && has('ffprobe'),
-  ['Style library (' + (catalogue.length + 1) + ' styles including Sunny Original)']: !missing.length,
+  ['Style library (' + (catalogue.length + 1) + ' styles including Sun Original)']: !missing.length,
   'Optional effects bank': existsSync('public/sfx/earshot/bank.json'),
   'Optional lip sync': existsSync(
     process.env.RHUBARB_PATH || 'out/tooling/Rhubarb-Lip-Sync-1.14.0-Windows/rhubarb.exe',
   ),
 };
-console.log('Sunny Studio · Node ' + process.version);
+console.log('Sun Studio · Node ' + process.version);
 for (const [name, ok] of Object.entries(checks)) console.log(ok ? 'Ready   ' : 'Missing ', name);
 if (missing.length) console.log('Run npm run setup to resume the style download.');
 if (process.env.LEMO_OPUSCAR_HOME) console.log('Using LEMO_OPUSCAR_HOME. Automatic style downloads are disabled.');

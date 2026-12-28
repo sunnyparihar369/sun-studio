@@ -1,4 +1,4 @@
-// The chase resolves into Sunny's actual Nine Lives composition and timeline.
+// The chase resolves into Sun Studio's actual Nine Lives composition and timeline.
 import {loadImage,createCanvas} from '@napi-rs/canvas';
 import fs from 'node:fs';
 import {path,render} from './build.mjs';
@@ -6,7 +6,7 @@ import {drawing} from '../src/cinema/nine.mjs';
 const {box,count,n}=JSON.parse(fs.readFileSync(path+'/view.json'));
 if(n!==9)throw Error('Wrong episode loaded');
 const screen=await loadImage(path+'/desk.png'),ratio=screen.width/1630;
-const logo=await loadImage(Buffer.from(fs.readFileSync('studio/sunny.svg','utf8').replace('<svg ','<svg width="512" height="512" ')));
+const logo=await loadImage(Buffer.from(fs.readFileSync('studio/sun.svg','utf8').replace('<svg ','<svg width="512" height="512" ')));
 const dark='#14131c',ivory='#fff1ce',red='#f23126',blue='#2528b5',mint='#b0e1d8';
 const {sin:S,cos:C,PI}=Math;
 const u=(f,a,b)=>Math.min(1,Math.max(0,(f-a)/(b-a)));
@@ -36,7 +36,7 @@ function draw(c,f){
   word('ONE STUDIO.',43,317,383,91,red,lift(f,28,48));
   const a=lift(f,32,54);
   put(43+54*(1-a),428);c.globalAlpha=a;
-  c.drawImage(logo,0,-25,48,48);type('Sunny Studio',54,0,183,27,dark,'Franklin Gothic Heavy');back();
+  c.drawImage(logo,0,-25,48,48);type('Sun Studio',54,0,154,27,dark,'Franklin Gothic Heavy');back();
   const X=mix((293-box.x)*960/box.width,465,p),Y=mix((66-box.y)*960/box.width,52,p);
   const W=966*scale,H=896*scale;
   c.save();c.shadowColor='#4319165a';c.shadowBlur=44*p;c.shadowOffsetY=13*p;
@@ -77,7 +77,7 @@ function draw(c,f){
   back();
   rect(0,212,960,163,ivory);
   put(138,249,1,-.61*(1-a));c.globalAlpha=a;c.drawImage(logo,-68,-68,136,136);back();
-  put(0,31*(1-a));c.globalAlpha=a;type('Sunny Studio',222,246,640,113,dark,'Franklin Gothic Heavy');back();
+  put(0,31*(1-a));c.globalAlpha=a;type('Sun Studio',222,246,548,113,dark,'Franklin Gothic Heavy');back();
   if(t>=26){
    for(const d of [-1,1]){
     const h=lift(t,26,39),x=X+42*d,y=207-3*h;
@@ -106,7 +106,7 @@ function poster(){
  ball(532,453,65,.44,dark);
  drawing(c).dot(76,63,36,dark);
  c.drawImage(logo,47,33,59,59);
- label('Sunny Studio',126,62,32,dark,'Franklin Gothic Heavy','left');
+ label('Sun Studio',126,62,32,dark,'Franklin Gothic Heavy','left');
  put(49,204,.90,-.045,1);label('NINE',0,0,220,dark,'Impact','left');label('LIVES',0,193,206,dark,'Impact','left');back();
  texture(createCanvas,.18);
  fs.writeFileSync(path+'/poster.jpg',cv.toBuffer('image/jpeg',95))

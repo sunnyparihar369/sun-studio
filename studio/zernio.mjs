@@ -10,7 +10,7 @@ const api='https://api.zernio.com/v2';
 const validId=value=>typeof value==='string'&&/^[\w-]{1,160}$/.test(value);
 const errors={
   401:'Zernio rejected this API key. Replace it in Quick Connect.',
-  402:'Zernio requires payment. Sunny stopped. Use Direct Connect instead.',
+  402:'Zernio requires payment. Sun Studio stopped. Use Direct Connect instead.',
   403:'Check your Zernio key permissions for accounts, usage, billing, media and posts.',
   409:'Zernio reported a conflict or duplicate. Check your Zernio calendar before retrying.',
   429:'Zernio rate limit reached. Wait before retrying.'
@@ -41,27 +41,27 @@ export function zernioApi(key,request=fetch){
 }
 
 export function freeAllowance(billing,usage,credits){
-  check(billing,'Sunny could not read billing. Check the key’s Billing access and refresh channels.');
+  check(billing,'Sun Studio could not read billing. Check the key’s Billing access and refresh channels.');
   const {plan,status,balance}=billing;
   check(status?.suspended!==true,'Zernio reports that the workspace is suspended.');
   check(!status?.openInvoiceUrl&&!status?.declineReason,'Zernio reports an open invoice or a payment issue.');
   check(status?.hasAccess!==false,'Zernio reports that this workspace has no access.');
   check(status?.hasAccess===true&&status.suspended===false&&status.openInvoiceUrl===null,
-    'Sunny could not verify workspace access and invoice status. Refresh channels.');
+    'Sun Studio could not verify workspace access and invoice status. Refresh channels.');
   check(status.autoUpgradeEnabled!==true,'Automatic upgrades are on in Zernio. Check your billing settings or use Direct Connect.');
-  check(status.autoUpgradeEnabled===false,'Sunny could not verify that automatic upgrades are off.');
-  check(usage,'Sunny could not read usage. Check the key’s workspace access and refresh channels.');
+  check(status.autoUpgradeEnabled===false,'Sun Studio could not verify that automatic upgrades are off.');
+  check(usage,'Sun Studio could not read usage. Check the key’s workspace access and refresh channels.');
   const metered=billing.billingSystem==='metronome'&&plan?.usageBased===true&&usage.usageBased===true;
   check(metered||!(billing.billingSystem==='metronome'||plan?.usageBased||usage.usageBased),
     'Zernio’s plan and usage details disagree. Refresh channels.');
-  check(typeof plan?.paid==='boolean','Sunny could not verify the Zernio plan.');
+  check(typeof plan?.paid==='boolean','Sun Studio could not verify the Zernio plan.');
   check(!plan.paid||metered,'Zernio reports a paid subscription. Use Direct Connect instead.');
   const accrued=balance?.accruedThisPeriod?.amountMinor;
   check(!Number.isFinite(accrued)||accrued<=0,'Zernio reports charges this billing period. Review billing or use Direct Connect.');
-  check((!metered&&balance===null)||accrued===0,'Sunny could not verify zero accrued charges.');
+  check((!metered&&balance===null)||accrued===0,'Sun Studio could not verify zero accrued charges.');
   const count=usage.connectedAccounts;
   check(Number.isInteger(count)&&count>=0&&usage.profiles===null&&usage.profile==null,
-    'Sunny cannot verify the workspace account count. Use an API key with workspace-wide usage access.');
+    'Sun Studio cannot verify the workspace account count. Use an API key with workspace-wide usage access.');
   check(count<=2,'Zernio reports more than two connected accounts. Quick Connect only supports the free allowance.');
   const cap=usage.limits?.uploadsPerPeriod,used=usage.currentPeriod?.uploads;
   check(cap===null||(Number.isInteger(cap)&&Number.isInteger(used)&&used>=0&&used<cap),
@@ -71,7 +71,7 @@ export function freeAllowance(billing,usage,credits){
   if(plan.paid){
     const free=credits?.recurringCreditRemaining;
     check(free?.currency==='USD'&&Number.isSafeInteger(free.amountMinor)&&free.amountMinor>=0,
-      'Sunny could not verify the monthly free credit. Check Billing access or use Direct Connect.');
+      'Sun Studio could not verify the monthly free credit. Check Billing access or use Direct Connect.');
     check(free.amountMinor>0,'Zernio reports no monthly free credit remaining. Use Direct Connect or refresh after the next billing cycle.');
   }
   return count;
@@ -210,7 +210,7 @@ export function zernioPayload({dest,data,caption,scheduledFor,media,thumbnail}){
 
 export function assertSchedule(when){
   check(typeof when==='string'&&Date.parse(when)>Date.now()+60000,
-    'Choose a time at least one minute ahead. Sunny will not publish a missed schedule immediately.');
+    'Choose a time at least one minute ahead. Sun Studio will not publish a missed schedule immediately.');
   return new Date(when).toISOString();
 }
 
@@ -257,7 +257,7 @@ export async function sendZernio({dest,file,cover,data,scheduledFor,record,commi
     let body;
     if(z.requestKey){
       check(Date.now()-z.startedAt<23*3600000,
-        'The original delivery is unconfirmed. Check Zernio. Sunny will not resend after the retry window.');
+        'The original delivery is unconfirmed. Check Zernio. Sun Studio will not resend after the retry window.');
       body=JSON.parse(Buffer.from(protect(z.pending,true),'base64').toString('utf8'));
     }else{
       progress('Sending MP4 to Zernio');
@@ -300,7 +300,7 @@ export async function sendZernio({dest,file,cover,data,scheduledFor,record,commi
     guard();
     await refreshZernio({call,dest,record,commit});
   }
-  check(z.status!=='failed','Zernio marked the post failed or cancelled. Review it in Zernio. Sunny will not create a duplicate.');
+  check(z.status!=='failed','Zernio marked the post failed or cancelled. Review it in Zernio. Sun Studio will not create a duplicate.');
   check(record.complete,'Zernio is still processing this post. Check status in Publisher without uploading again.');
   return record.video;
 }

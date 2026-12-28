@@ -15,7 +15,7 @@ import {LiveChat} from './live';
 import {VideoSettings,validSpec} from './settings';
 import {defaults} from './spec.mjs';
 import {ShieldCheck,Sparkles} from 'lucide-react';
-import './sunny.css';
+import './sun.css';
 import {Mascot, TeamDirectory} from './Mascot';
 async function api(url,data){
  const r=await fetch(url,data?{method:'POST',headers:{'X-Paisa':'desk'},body:JSON.stringify(data)}:{});
@@ -26,7 +26,7 @@ const stamp=n=>new Date(n).toLocaleTimeString('en-GB');
 const colors=['#c5b0ff','#ffae79','#8ad1ff','#f69dcc','#70e0d6','#a5e888','#ffda79','#f4ad75'];
 const notes=['Script & shot breakdown','Style & visual treatment','Original scene artwork','Narration','Earshot · effects & ambience','Timing & assembly','Media & duration checks','Claude Video · picture & mix'];
 const fav=['hd-2d','swiss-motion','blueprint','iso-infographic','dataviz','impasto','pixel-rpg','ukiyoe','dark-keynote','newsreel'];
-const base={slug:'original',name:'Sunny Original',group:'Studio'};
+const base={slug:'original',name:'Sun Original',group:'Studio'};
 function Preview({episode:e,fmt,onScene,target,comparison}){
  const player=useRef(null),[frame,seek]=use(0),[playing,play]=use(false),[muted,mute]=use(false);
  const [previewHeight,scalePreview]=use(720);
@@ -148,7 +148,7 @@ function App({initial}){
  const control=decision=>act(async()=>set(await api('/approve',{id:job.id,token:job.review.token,edits:{decision}})));
  const status=preview?(after?'After':'Before'):job.review?'Awaiting approval':({idle:'Preview',running:'In production',failed:'Needs attention',cancelled:'Stopped',done:'Ready'})[job.status];
  return <><header className="studioHead">
- <div className="brand"><img src="/sunny.svg" alt=""/>Sunny <em>Studio</em></div>
+ <div className="brand"><img src="/sun.svg" alt=""/>Sun <em>Studio</em></div>
  <StudioTools current={hub} open={showHub} locked={running||busy} provider={initial.config.provider}/>
  <div className="switchMode" aria-label="Production mode">
  <button disabled={lock} className={!auto&&panel!=='launch'?'on':''} onClick={start}><ShieldCheck/> Manual</button>

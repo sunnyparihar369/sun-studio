@@ -1,4 +1,4 @@
-// Run from the Sunny Studio project root. Use the same compiled tracks for
+// Run from the Sun Studio project root. Use the same compiled tracks for
 // the editable template, editor previews and the clean plates in the film.
 import {compileMotion} from '../studio/creative.mjs';
 import {validateFrame,paintFrame} from '../src/motion.mjs';

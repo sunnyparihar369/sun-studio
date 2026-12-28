@@ -69,7 +69,7 @@ def design():
             noise(44.55+i*.275+gap,.10,480,gain,(p,p),.09,5)
 
     save('air.wav',fx)
-    # The mechanics come from Sunny's original cue sheet, trimmed exactly
+    # The mechanics come from Sun Studio's original cue sheet, trimmed exactly
     # like the source video. The two extracts start on their own frame zero.
     with wave.open(str(ROOT / 'public/foley/arc55.wav'), 'rb') as wav:
         assert wav.getframerate()==RATE and wav.getnchannels()==2
@@ -107,8 +107,8 @@ def conform():
     (out/'order.txt').write_text('\n'.join(clips)+'\n')
     run('-f','concat','-safe','1','-i',out/'order.txt','-i',out/'mix.wav',
         '-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k',
-        '-metadata','title=Sunny Studio | Follow the Light','-movflags','+faststart',
-        out/'Sunny-Studio-Follow-the-Light.mp4')
+        '-metadata','title=Sun Studio | Follow the Light','-movflags','+faststart',
+        out/'Sun-Studio-Follow-the-Light.mp4')
 
 if __name__=='__main__':
     if '--picture' not in sys.argv: design()

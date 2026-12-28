@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {spawn} from 'node:child_process';
 import {setTimeout as sleep} from 'node:timers/promises';
 const path='out/nine-lives',url='http://127.0.0.1:3986';
-const server=spawn(process.execPath,['studio/server.mjs'],{windowsHide:true,stdio:'inherit',env:{...process.env,SUNNY_PORT:'3986',PAISA_SKILLS_DIR:'out/no-skills'}});
+const server=spawn(process.execPath,['studio/server.mjs'],{windowsHide:true,stdio:'inherit',env:{...process.env,SUN_STUDIO_PORT:'3986',PAISA_SKILLS_DIR:'out/no-skills'}});
 let b,p;
 try{
  for(let i=0;i<75;i++){

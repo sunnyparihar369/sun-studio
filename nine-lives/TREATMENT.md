@@ -1,8 +1,8 @@
 # Nine Lives
 
-A 50-second launch film for Sunny Studio. A black cat thinks a ball of red yarn is getting away. It keeps moving even uphill. In the last room, a kitten is tugging on the loose end.
+A 50-second launch film for Sun Studio. A black cat thinks a ball of red yarn is getting away. It keeps moving even uphill. In the last room, a kitten is tugging on the loose end.
 
-The campaign asks a creator to imagine how many different films they could make with one character. The cat gets the first forty seconds. At the end, the picture pulls back to reveal the actual nine-scene Sunny project. The viewer sees what made the chase possible.
+The campaign asks a creator to imagine how many different films they could make with one character. The cat gets the first forty seconds. At the end, the picture pulls back to reveal the actual nine-scene Sun Studio project. The viewer sees what made the chase possible.
 
 ## The pitch
 
@@ -25,6 +25,6 @@ I considered a printed catalogue coming to life, a mock audition for the lead ro
 
 ## Continuity
 
-Keep the black ears, lime eyes, cream bib and red yarn recognisable across changes of scale. Keep the chase moving to the right until the kitten pulls back. Hold the turn long enough for the small gesture to read. Frame the action in 16 by 9. Sunny uses 30 fps. The downbeats in the 144 BPM score are 50 frames apart.
+Keep the black ears, lime eyes, cream bib and red yarn recognisable across changes of scale. Keep the chase moving to the right until the kitten pulls back. Hold the turn long enough for the small gesture to read. Frame the action in 16 by 9. Sun Studio uses 30 fps. The downbeats in the 144 BPM score are 50 frames apart.
 
-All original subjects and motion, using the local style guides as art direction. No imports of earlier films, rendered shots, camera paths, demonstration art or music. Use the Sunny shot compiler, player, local editor and frame-based stereo mixer. Author the finished film as a separate project.
+All original subjects and motion, using the local style guides as art direction. No imports of earlier films, rendered shots, camera paths, demonstration art or music. Use the Sun Studio shot compiler, player, local editor and frame-based stereo mixer. Author the finished film as a separate project.

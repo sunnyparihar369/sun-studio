@@ -12,7 +12,7 @@ Run `npm start` and open **New video → Use an existing template**. Each exampl
 | Growth on growth | Finance at scale | Two coin stacks compare a starting amount with a hypothetical 10% annual return. |
 | A lens in layers | Product launch | Lens elements separate along the camera's optical axis. |
 
-Keep **Sunny Original**, **Preset animation** and **No new narration**. Choose landscape or portrait, then **Review template script**. Approve the script and storyboard to build the preview. Changing the aspect ratio recompiles the camera and layout from the saved code. The first portrait preview can take longer.
+Keep **Sun Original**, **Preset animation** and **No new narration**. Choose landscape or portrait, then **Review template script**. Approve the script and storyboard to build the preview. Changing the aspect ratio recompiles the camera and layout from the saved code. The first portrait preview can take longer.
 
 Open **Edit scene → Creative Animator** to inspect or change the program. Check the motion samples and play the result before accepting it. A new narration can change the duration. The studio retimes the program to match.
 
@@ -22,7 +22,7 @@ Start with a brief and choose **Animation mode → Creative Animator · 3D & exp
 
 Try a specific brief such as “Show a 24-tooth gear driving a 12-tooth gear. Begin on the tooth contact, pull back to show both axles, and mark each revolution. Explain why the smaller gear spins twice as fast.” Include verified figures, labels and map references in your brief. Review the result for accuracy.
 
-A new brief uses the configured AI agent for scene planning, code generation and visual review. The agent sees a sheet of twelve rendered frames per shot. Sunny runs the programs in its isolated drawing environment. Preview and export use the same checked motion data.
+A new brief uses the configured AI agent for scene planning, code generation and visual review. The agent sees a sheet of twelve rendered frames per shot. Sun Studio runs the programs in its isolated drawing environment. Preview and export use the same checked motion data.
 
 ## Edit a program
 
@@ -37,7 +37,7 @@ A new brief uses the configured AI agent for scene planning, code generation and
 
 Use `wordTime(2, .8)` for the start of the third spoken word, with a fallback of 0.8 seconds. The gear example uses index 6 for “turn” and limits the cue to 26–68% of the shot so the opening and the rotation both have time to play. If you rewrite that line, update the index to match. A changed word clock triggers a fresh compile for programs using this helper, even at the same shot length.
 
-Sunny requests [ElevenLabs character alignment](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps) with narrated takes. A custom JSON voice endpoint can return a top-level `words` array alongside the configured audio field. Each entry has numeric `start` and `end` values in seconds. Sunny uses the display script for caption text and adjusts timing for voice speed. Missing or incompatible cues leave the fallback timing in effect. Previously cached recordings may have no word timestamps.
+Sun Studio requests [ElevenLabs character alignment](https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps) with narrated takes. A custom JSON voice endpoint can return a top-level `words` array alongside the configured audio field. Each entry has numeric `start` and `end` values in seconds. Sun Studio uses the display script for caption text and adjusts timing for voice speed. Missing or incompatible cues leave the fallback timing in effect. Previously cached recordings may have no word timestamps.
 
 ## Rebuild locally
 
@@ -48,9 +48,9 @@ node studio/build-explainers.mjs
 python scripts/explainer_reel.py --quality 720
 ```
 
-The first command rebuilds the five bundled templates, their motion files and review images. It checks both layouts before updating the templates. Put personal edits in a separate project before rebuilding. The second command renders the five shots in sequence through Sunny and extracts three seconds of each with FFmpeg. The outputs are silent.
+The first command rebuilds the five bundled templates, their motion files and review images. It checks both layouts before updating the templates. Put personal edits in a separate project before rebuilding. The second command renders the five shots in sequence through Sun Studio and extracts three seconds of each with FFmpeg. The outputs are silent.
 
-- `out/sunny-explainers-16x9.mp4` contains the 40-second sequence.
-- `out/sunny-explainers/highlights.mp4` contains the 15-second edit.
+- `out/sun-explainers-16x9.mp4` contains the 40-second sequence.
+- `out/sun-explainers/highlights.mp4` contains the 15-second edit.
 
 See [third-party credits](../THIRD_PARTY.md#doorlessai-explainer-video) for the selected DoorlessAI modules and guides, pinned revision and license.

@@ -6,7 +6,7 @@ export const finishes={
  stone:[.78,.05,1],glass:[.15,.14,.29],paper:[.86,.02,1]
 };
 
-// Coordinates are fractions of the viewport. Leave space for Sunny's caption layer.
+// Coordinates are fractions of the viewport. Leave space for Sun Studio's caption layer.
 export function safeArea(portrait){
  return portrait?{x0:72/1080,x1:1-72/1080,y0:140/1920,y1:.76}:{x0:.05,x1:.95,y0:72/1080,y1:.76};
 }
@@ -78,7 +78,7 @@ function opticsTitle(ctx,amount,tall){
   let advance=-((text.length-1)*space)/2;
   for(const c of text){ctx.fillText(c,advance,y);advance+=space}
  };
- caps('SUNNY OPTICS',-65,11,12);
+ caps('SUN OPTICS',-65,11,12);
  ctx.font='bold 79px Arial, sans-serif';
  ctx.fillText('ARC 55',0,-2);
  ctx.fillStyle='#c9d3df';caps('F1.4   /   CINE PRIME',63,10,8.4);

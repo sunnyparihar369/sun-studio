@@ -6,7 +6,7 @@ import {drawing} from '../src/cinema/nine.mjs';
 import {cast} from '../studio/cast.mjs';
 const dir='docs/media',extras='out/publish/brand';
 for(const folder of [dir,extras])mkdirSync(folder,{recursive:true});
-const logo=await loadImage(Buffer.from(readFileSync('studio/sunny.svg','utf8').replace('<svg ','<svg width="600" height="600" ')));
+const logo=await loadImage(Buffer.from(readFileSync('studio/sun.svg','utf8').replace('<svg ','<svg width="600" height="600" ')));
 const ink='#11121a',red='#f03b24',paper='#ffedc3';
 const save=(cv,path)=>writeFileSync(path,cv.toBuffer('image/png'));
 const title=(c,str,x,y,size,color,font='Franklin Gothic Heavy',align='left')=>{
@@ -31,12 +31,12 @@ function banner(height,file){
  ball(805,cy+116,41,-.89,ink);
  dot(136,cy-30,66,ink);
  c.drawImage(logo,80,cy-86,112,112);
- title(c,'Sunny Studio',223,cy-29,112,ink);
+ title(c,'Sun Studio',223,cy-29,124,ink);
  title(c,'Open-source, AI-native animation studio',85,cy+100,36,ink,'Franklin Gothic Demi');
  put(0,0,1.68);g.texture(createCanvas,.079);back();
  save(cv,file)
 }
-banner(456,dir+'/sunny-studio.png');
+banner(456,dir+'/sun-studio.png');
 banner(400,extras+'/cover.png');
 {
  const cv=createCanvas(512,512),c=cv.getContext('2d');c.fillStyle=ink;c.fillRect(0,0,512,512);

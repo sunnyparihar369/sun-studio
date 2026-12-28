@@ -1,4 +1,4 @@
-"""Sound design and assembly for the nine-shot Sunny project."""
+"""Sound design and assembly for the nine-shot Sun Studio project."""
 from pathlib import Path
 import wave
 import json
@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from mix_episode import RATE, mix_track
 base = ROOT / 'out/nine-lives'
-master = base / 'Sunny-Studio-Nine-Lives.mp4'
-share = base / 'Sunny-Studio-Nine-Lives-share.mp4'
+master = base / 'Sun-Studio-Nine-Lives.mp4'
+share = base / 'Sun-Studio-Nine-Lives-share.mp4'
 fps = 30
 rng = np.random.default_rng(220744)
 fx = np.zeros((RATE*50,2))
@@ -101,7 +101,7 @@ def finish():
         assert (int(info['nb_frames']),info['width'],info['height'],info['r_frame_rate'])==(n,1920,1080,'30/1'),name
     (base/'cut.txt').write_text(''.join("file 'reels/"+name+".mp4'\n" for name,_ in cuts))
     ffmpeg('-f','concat','-safe','1','-i',base/'cut.txt','-i',base/'mix.wav','-map','0:v','-map','1:a',
-           '-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-metadata','title=Sunny Studio | Nine Lives',master)
+           '-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart','-metadata','title=Sun Studio | Nine Lives',master)
     ffmpeg('-i',master,'-c:v','libx264','-threads','6','-preset','veryfast','-crf','20','-maxrate','3310k','-bufsize','5200k','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',share)
 
 if __name__=='__main__':

@@ -24,7 +24,7 @@ test('Changing one setup preserves other clients and stores only sealed secrets'
  assert.ok(!JSON.stringify(data).includes('secret'));
 });
 test('Windows setup round trip keeps secrets out of the browser response and preserves existing accounts',{skip:process.platform!=='win32'},()=>{
- const cwd=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sunny-check-'));
+ const cwd=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sun-check-'));
  try{
   process.chdir(tmp);
   fs.mkdirSync('out/account',{recursive:true});

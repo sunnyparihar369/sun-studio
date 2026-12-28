@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import {directions as explainerDirections} from './explainer-directions.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -284,7 +285,7 @@ async function produce(options,dir,automatic=false){
    return e.scenes.length+' scenes · '+(brief?'story reviewed · '+spokenWords(e.scenes)+' words':'timing checked');
  });
  await task(1,useAI?'Directing the reviewed story':'Reading the design system',async()=>{
-   if(!useAI)return 'Sunny Original · '+(explainerDirections[e.explainer]?.title||'saved visuals');
+   if(!useAI)return 'Sun Original · '+(explainerDirections[e.explainer]?.title||'saved visuals');
    const medium=spatial?'fully three-dimensional animated film with perspective, custom geometry, material response and articulated movement. Speaker direction '+spec.speechMode:
     creative?'custom-coded animated film with vector drawings, gesture and camera choreography':engines(style)+' film';
    art=await agent(1,dir,[
@@ -540,7 +541,7 @@ async function reviewExport(e,dir,movie,repair=false){
  await task(7,'Reviewing the exported cut',async()=>{
    const progress=note=>event(7,'working',note);
    const hasAudio=!!(await command('ffprobe',['-v','error','-select_streams','a','-show_entries','stream=index','-of','csv=p=0',movie])).trim();
-   const ask=(state.mode==='auto'||!repair||process.env.SUNNY_AI_REVIEW==='1')&&config().agentReady?creativeAgent(studioAsk,path.join(dir,'critic'),()=>progress('AI · reviewing sampled frames')):null;
+   const ask=(state.mode==='auto'||!repair||studioSetting('AI_REVIEW')==='1')&&config().agentReady?creativeAgent(studioAsk,path.join(dir,'critic'),()=>progress('AI · reviewing sampled frames')):null;
    try{
     state.critic=await critique({movie,dir,e,hasAudio,command,ask,progress,repair});
     check(state.status!=='cancelled','Cancelled');
@@ -657,7 +658,7 @@ function run(body,item=null){
   }
  });
 }
-const host='127.0.0.1',port=Number(process.env.SUNNY_PORT||3917),addr=host+':'+port;
+const host='127.0.0.1',port=Number(studioSetting('PORT')||3917),addr=host+':'+port;
 const mime={'.webp':'image/webp','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.woff2':'font/woff2','.mp4':'video/mp4','.wav':'audio/wav','.mp3':'audio/mpeg','.png':'image/png','.json':'application/json'};
 function sendFile(req,res,file){
  const size=fs.statSync(file).size;
@@ -679,11 +680,11 @@ http.createServer(async(req,res)=>{
   if(req.method==='GET'&&req.headers.host==='localhost:3917'&&req.url.split('?')[0]===metaCallback){
    res.setHeader('Content-Type','text/plain; charset=utf-8');
    res.setHeader('Referrer-Policy','no-referrer');
-   return res.end(await finishMeta(new URL(req.url,'http://localhost:3917').searchParams)+'. Return to Sunny Studio.');
+   return res.end(await finishMeta(new URL(req.url,'http://localhost:3917').searchParams)+'. Return to Sun Studio.');
   }
   check(req.headers.host===addr&&(!req.headers.origin||req.headers.origin==='http://'+addr),'Local access only');
   const {pathname:u,search}=new URL(req.url,'http://'+addr);
-  if(u==='/ready')return reply({app:'sunny-public',ready:true,editor:'studio'});
+  if(u==='/ready')return reply({app:'sun-studio',ready:true,editor:'studio'});
   if(req.method==='POST'){
    check(req.headers['x-paisa']==='desk','Use the studio');
    let data='';req.setEncoding('utf8');for await(const part of req){data+=part;check(data.length<(u==='/recording'?24*1024*1024:(u==='/approve'||u==='/live')?1500000:(u==='/skills'||u==='/series')?250000:32000),'Request too large')}
@@ -781,7 +782,7 @@ http.createServer(async(req,res)=>{
   if(/^\/out\/([a-f0-9-]{36}-(16x9|9x16)\.mp4|desk\/[a-f0-9-]{36}\/episode\.json)$/.test(u))return sendFile(req,res,u.slice(1));
   if(/^\/(audio|sfx|assets)\/[a-zA-Z0-9_./-]+\.(wav|mp3|png|jpg)$/.test(u)&&!u.includes('..'))return sendFile(req,res,'public'+u);
   if(portraits.has(u))return sendFile(req,res,'studio'+u);
-  if(u==='/sunny.svg'){mime['.svg']='image/svg+xml';return sendFile(req,res,'studio/sunny.svg')}
+  if(u==='/sun.svg'||u==='/sunny.svg'){mime['.svg']='image/svg+xml';return sendFile(req,res,'studio/sun.svg')}
   if(u==='/pump.svg'){mime['.svg']='image/svg+xml';return sendFile(req,res,'studio/pump.svg')}
   if(u==='/advanced'||u==='/advanced/'){
    res.writeHead(302,{Location:'/'+search});
@@ -791,4 +792,4 @@ http.createServer(async(req,res)=>{
   if(u==='/app.js'||u==='/app.css'||/^\/[\w-]+\.woff2$/.test(u))return sendFile(req,res,'studio/dist'+u);
   res.writeHead(404);res.end();
  }catch(e){res.statusCode=400;reply({error:e.code==='ENOENT'?'Missing file or program':e.message})}
-}).listen(port,host,()=>{console.log('Sunny Studio http://'+addr+' · '+catalogue.length+' Lemo styles');schedule()});
+}).listen(port,host,()=>{console.log('Sun Studio http://'+addr+' · '+catalogue.length+' Lemo styles');schedule()});

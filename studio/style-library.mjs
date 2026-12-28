@@ -17,7 +17,7 @@ function verified(root,file,hashes){
 }
 
 // An explicit path owns the whole catalogue. Otherwise prefer the user's own
-// styles and fill missing entries from Sunny's independently verified cache.
+// styles and fill missing entries from Sun Studio's independently verified cache.
 export function styleLibrary(options={}){
   const {override=process.env.LEMO_OPUSCAR_HOME,local=home,managed=cache,hashes=lock.files}=options;
   const paths=Object.keys(hashes);
@@ -108,7 +108,7 @@ export async function installStyles(options={}){
   const result=styleLibrary(options);
   if(result.missing.length){
     log('Style download incomplete. '+(controller.signal.reason?.message||'Files missing.')+
-      ' Sunny Original is available. Reopen Sunny Studio or run npm run setup to resume.');
+      ' Sun Original is available. Reopen Sun Studio or run npm run setup to resume.');
   }
   return result;
 }
@@ -116,7 +116,7 @@ export async function installStyles(options={}){
 export async function prepareStyles(){
   try{
     const {catalogue}=await installStyles();
-    console.log('Style library ready: '+(catalogue.length+1)+' styles including Sunny Original.');
+    console.log('Style library ready: '+(catalogue.length+1)+' styles including Sun Original.');
   }catch(error){
     console.warn('Could not prepare the style library. Retry npm run setup.',error.message);
   }

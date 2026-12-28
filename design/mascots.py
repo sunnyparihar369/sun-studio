@@ -1,4 +1,4 @@
-"""Sunny Studio cast. Use Blender 4.3's bpy in an isolated Python 3.11 environment.
+"""Sun Studio cast. Use Blender 4.3's bpy in an isolated Python 3.11 environment.
 The model builder also works from Blender's Scripting workspace with the project as cwd.
 Each character has its own collection and parent for posing and turning.
 """
@@ -188,7 +188,7 @@ def smile(z,d,w=.092):
 def patch(x,z,d,r=.132):
     disc(gold,x,z,d,r,.039)
     disc(fabric('FC9B12','ink'),x,z,d+.024,r*.83,.029)
-    tube(ink,[(x-r*.23,z+r*.35,d+.059),(x+r*.37,z,d+.059),(x-r*.23,z-r*.35,d+.059)],r*.097,True,'Sunny play',False)
+    tube(ink,[(x-r*.23,z+r*.35,d+.059),(x+r*.37,z,d+.059),(x-r*.23,z-r*.35,d+.059)],r*.097,True,'Sun play',False)
 def phones(c,wide=.83,z=.02,h=.95,boom=False):
     hoop(ink,0,z,-.04,wide,h,.068,0,180)
     hoop(c,0,z,-.038,wide+.013,h+.015,.072,43,137)
@@ -406,7 +406,7 @@ def build(cast):
     cam.ortho_scale=12.4
     if os.getenv('SAVE_CAST'):
         bpy.context.preferences.filepaths.save_version=0
-        bpy.ops.wm.save_as_mainfile(filepath=str(OUT.parent/'Sunny-Cast.blend'),compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(OUT.parent/'Sun-Cast.blend'),compress=True)
 
 CAST=[
  ('director',sun,-12,-5),('researcher',find,-13,-3),('publisher',rocket,-13,-11),

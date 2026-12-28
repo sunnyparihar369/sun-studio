@@ -1,5 +1,5 @@
 // Nine Lives. All marks are drawn from geometry at the requested frame.
-// Coordinates are in Sunny's 960-by-540 artwork space.
+// Coordinates are in Sun Studio's 960-by-540 artwork space.
 import {gallopPose,drawGallop,branchY} from './gallop.mjs';
 const {sin:S,cos:C,PI,abs:A,sqrt:Q,max:M,min:N,floor:F}=Math,T=PI*2;
 const clamp=t=>N(1,M(0,t)),u=(t,a,b)=>clamp((t-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
@@ -210,7 +210,7 @@ function room(c,g,f){
   const x=150+708*ease(f,25,52);
   line([x,524,[x+46,490,x+268,547,1060,508]],scarlet,9);
   ball(x,542-93*S(PI*u(f,25,51)),113,f*.05,ink);
-  if(f>12){put(480,85);c.globalAlpha=ease(f,12,21)*(1-ease(f,41,50));label('S U N N Y   S T U D I O    P R E S E N T S',0,0,15,bone,'Arial');back()}
+  if(f>12){put(480,85);c.globalAlpha=ease(f,12,21)*(1-ease(f,41,50));label('S U N   S T U D I O    P R E S E N T S',0,0,15,bone,'Arial');back()}
  }
 }
 function rooftops(c,g,f){

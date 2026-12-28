@@ -9,7 +9,7 @@ jobs:
     env:
       PAISA_SKILLS_DIR: out/no-optional-skills
       LEMO_OPUSCAR_HOME: out/no-gallery
-      SUNNY_TEST_PREVIEW: '1'
+      SUN_STUDIO_TEST_PREVIEW: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

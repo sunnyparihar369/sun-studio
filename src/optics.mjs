@@ -1,4 +1,4 @@
-// Original Sunny 55 mm prime. Every part is generated locally. The worker only
+// Original Sun Studio 55 mm prime. Every part is generated locally. The worker only
 // supplies bounded joint positions and light controls, never shader source.
 import * as T from 'three';
 
@@ -108,7 +108,7 @@ function lettering(face){
     ctx.fillText(c,0,-915);ctx.restore();
    });
   };
-  arc('SUNNY   OPTICS',0,.066,63);
+  arc('SUN   OPTICS',0,.066,63);
   arc('ARC    55   /   1:1.4',Math.PI,.061,57);
   arc('Ø 82',Math.PI/2,.067,52);
   arc('S  /  01',-Math.PI/2,.054,52,'#ff6119');

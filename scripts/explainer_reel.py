@@ -11,8 +11,8 @@ CUTS = [("engineering", 1.2, 4.2), ("atlas", 2.8, 5.8), ("science", 2.8, 5.8),
 
 
 def build(quality, concurrency):
-    project = {"id": "sunny-explainers", "fps": 30, "quality": quality, "format": "16x9",
-               "title": "Sunny Studio · Explainers", "animation": "preset", "scenes": []}
+    project = {"id": "sun-explainers", "fps": 30, "quality": quality, "format": "16x9",
+               "title": "Sun Studio · Explainers", "animation": "preset", "scenes": []}
     folder = ROOT / "out" / project["id"]
     folder.mkdir(exist_ok=True, parents=True)
     for name, start, end in CUTS:
@@ -42,7 +42,7 @@ def highlights(project, folder):
         timeline.append(f"[0:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS[{name}]")
         offset += round(scene["durationSec"]*30)
     timeline.append("".join(f"[{name}]" for name, *_ in CUTS) + f"concat=n={len(CUTS)}:v=1:a=0[cut]")
-    video = ROOT / "out" / "sunny-explainers-16x9.mp4"
+    video = ROOT / "out" / "sun-explainers-16x9.mp4"
     target = folder / "highlights.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video),
                     "-filter_complex", ";".join(timeline), "-map", "[cut]", "-c:v", "libx264",

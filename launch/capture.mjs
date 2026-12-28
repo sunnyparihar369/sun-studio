@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
 const port=3978,url='http://127.0.0.1:'+port;
-const server=spawn(process.execPath,['studio/server.mjs'],{stdio:'inherit',windowsHide:true,env:{...process.env,SUNNY_PORT:String(port),LEMO_OPUSCAR_HOME:'out/no-gallery',PAISA_SKILLS_DIR:'out/no-skills'}});
+const server=spawn(process.execPath,['studio/server.mjs'],{stdio:'inherit',windowsHide:true,env:{...process.env,SUN_STUDIO_PORT:String(port),LEMO_OPUSCAR_HOME:'out/no-gallery',PAISA_SKILLS_DIR:'out/no-skills'}});
 const base='out/follow-the-light/edit/public/';
 const D={};
 let b;

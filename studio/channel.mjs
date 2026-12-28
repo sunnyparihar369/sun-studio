@@ -17,7 +17,7 @@ function clients(){
  try{
   for(const f of fs.readdirSync('..').filter(x=>/^client_secret_.*\.apps\.googleusercontent\.com\.json$/.test(x)))files.push(path.join('..',f));
  }catch{}
- const stored=apps().google.map(c=>({...c,label:'Sunny Studio · '+c.id.split('.')[0].slice(-10)}));
+ const stored=apps().google.map(c=>({...c,label:'Sun Studio · '+c.id.split('.')[0].slice(-10)}));
  const existing=files.flatMap(file=>{
   try{
    const c=read(file),o=c?.installed||c?.web;
@@ -86,7 +86,7 @@ export async function connect(id){
    notice='Connected to '+channel.name;
   }catch{notice='Could not connect. Check consent, the YouTube Data API and the channel.'}
   if(pending===server)pending=null;
-  res.end(notice+'. Return to Sunny Studio.');
+  res.end(notice+'. Return to Sun Studio.');
  });
  pending=server;
  await new Promise((resolve,reject)=>{

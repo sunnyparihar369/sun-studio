@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync, openSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,14 +9,15 @@ async function probe(port) {
       signal: AbortSignal.timeout(1300),
     });
     const data = await response.json().catch(() => null);
-    return data?.app === 'sunny-public' && data.editor === 'studio' ? 'ready' : 'occupied';
+    return data?.app === 'sun-studio' && data.editor === 'studio' ? 'ready' : 'occupied';
   } catch (error) {
     return error.cause?.code === 'ECONNREFUSED' ? 'free' : 'occupied';
   }
 }
 
 async function open() {
-  const ports = process.env.SUNNY_PORT ? [Number(process.env.SUNNY_PORT)] : [3917, 3927];
+  const configured = studioSetting('PORT');
+  const ports = configured ? [Number(configured)] : [3917, 3927];
   for (const port of ports) {
     const status = await probe(port);
     if (status === 'ready') return port;
@@ -24,7 +26,7 @@ async function open() {
     const log = file => openSync('out/' + file, 'a');
     const child = spawn(process.execPath, ['studio/server.mjs'], {
       windowsHide: true, detached: true,
-      env: { ...process.env, SUNNY_PORT: String(port) },
+      env: { ...process.env, SUN_STUDIO_PORT: String(port) },
       stdio: ['ignore', log('desk.log'), log('desk-error.log')],
     });
     child.unref();
@@ -35,7 +37,7 @@ async function open() {
     }
     break;
   }
-  throw Error('Could not start Sunny Studio. Check the local port and out/desk-error.log.');
+  throw Error('Could not start Sun Studio. Check the local port and out/desk-error.log.');
 }
 
 // The Windows launcher opens only the URL for a confirmed studio.

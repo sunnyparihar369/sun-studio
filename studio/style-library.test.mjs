@@ -8,7 +8,7 @@ import {installStyles,styleLibrary} from './style-library.mjs';
 import lock from './styles.lock.json' with {type:'json'};
 
 function fixture(t){
-  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sunny-styles-'));
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sun-styles-'));
   t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
   const files={LICENSE:'Credits'};
   for(const [i,slug] of ['waves','clouds'].entries()){

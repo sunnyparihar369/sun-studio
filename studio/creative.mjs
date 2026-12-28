@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import {director,directions} from './explainer-directions.mjs';
 import path from 'node:path';
 import {continuity,direction as choreography} from './motion-tools.mjs';
@@ -22,7 +23,7 @@ Full-bleed art direction, thoughtful composition, dimensional shading and cohere
 export function compileMotion(input,children=new Set()){
  return new Promise((resolve,reject)=>{
   const child=spawn(process.execPath,['--max-old-space-size=256','studio/animate-worker.mjs'],{windowsHide:true,
-   env:{SUNNY_BROWSER:process.env.SUNNY_BROWSER,PROGRAMFILES:process.env.PROGRAMFILES,'PROGRAMFILES(X86)':process.env['PROGRAMFILES(X86)'],LEMO_OPUSCAR_HOME:process.env.LEMO_OPUSCAR_HOME,USERPROFILE:process.env.USERPROFILE,LOCALAPPDATA:process.env.LOCALAPPDATA,HOME:process.env.HOME,SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,TEMP:process.env.TEMP,TMP:process.env.TMP}});
+   env:{SUN_STUDIO_BROWSER:studioSetting('BROWSER'),PROGRAMFILES:process.env.PROGRAMFILES,'PROGRAMFILES(X86)':process.env['PROGRAMFILES(X86)'],LEMO_OPUSCAR_HOME:process.env.LEMO_OPUSCAR_HOME,USERPROFILE:process.env.USERPROFILE,LOCALAPPDATA:process.env.LOCALAPPDATA,HOME:process.env.HOME,SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,TEMP:process.env.TEMP,TMP:process.env.TMP}});
   children.add(child);
   const timeout=setTimeout(()=>child.kill(),input.spatial?90000:45000);
   let out='',err='';

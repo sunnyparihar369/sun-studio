@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ import {voiceStore,normalizeProfile} from './voices.mjs';
 
 const demo={name:'Studio voice',kind:'custom',key:'private-test-key',header:'X-Key',voice:'Nova',url:'http://127.0.0.1:9001/speech',body:'{"line":"{{text}}","speaker":"{{voice}}"}',response:'data.0.sound'};
 test('only public descriptors are listed, removed profiles cannot be resolved',t=>{
- const dir=mkdtempSync(join(tmpdir(),'sunny-'));
+ const dir=mkdtempSync(join(tmpdir(),'sun-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const file=join(dir,'keys.json');
  const store=voiceStore(file,(s,open)=>open?Buffer.from(s,'base64').toString():Buffer.from(s).toString('base64'));
@@ -23,7 +24,7 @@ test('only public descriptors are listed, removed profiles cannot be resolved',t
  assert.throws(()=>normalizeProfile({...demo,body:'{"missing":true}'}));
 });
 test('Windows vault round-trips a multilingual profile across server restarts',{skip:process.platform!=='win32'},t=>{
- const dir=mkdtempSync(join(tmpdir(),'sunny-windows-'));
+ const dir=mkdtempSync(join(tmpdir(),'sun-windows-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const file=join(dir,'profiles.json');
  const id=voiceStore(file).create({...demo,voice:'आवाज़'});
@@ -31,7 +32,7 @@ test('Windows vault round-trips a multilingual profile across server restarts',{
  assert.equal(saved.key,demo.key);assert.equal(saved.voice,'आवाज़');
  assert.ok(!readFileSync(file,'utf8').includes(demo.key));
 });
-test('local voice bridge handles nested base64, spoken text, audio timing, cache and redacted failures',{skip:process.env.SUNNY_TEST_SPEECH!=='1'},async t=>{
+test('local voice bridge handles nested base64, spoken text, audio timing, cache and redacted failures',{skip:studioSetting('TEST_SPEECH')!=='1'},async t=>{
  const wav=Buffer.alloc(24044);
  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
@@ -48,7 +49,7 @@ test('local voice bridge handles nested base64, spoken text, audio timing, cache
  });
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  t.after(()=>server.close());
- const dir=mkdtempSync(join(tmpdir(),'sunny-')),file=join(dir,'episode.json');
+ const dir=mkdtempSync(join(tmpdir(),'sun-')),file=join(dir,'episode.json');
  const store=voiceStore(join(dir,'profiles.json'),null);
  const id=store.create({...demo,url:'http://127.0.0.1:'+server.address().port+'/tts'});
  t.after(()=>{rmSync(dir,{recursive:true,force:true});rmSync(join('public','audio',id),{recursive:true,force:true})});

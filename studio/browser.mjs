@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -8,7 +9,7 @@ export function browser() {
     process.env.LOCALAPPDATA,
   ].filter(Boolean);
   return [
-    process.env.SUNNY_BROWSER,
+    studioSetting('BROWSER'),
     ...win.flatMap((d) =>
       ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe'].map((p) =>
         path.join(d, p),

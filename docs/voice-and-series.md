@@ -28,7 +28,7 @@ For example, a custom JSON request could look like this.
 }
 ```
 
-Sunny substitutes the values in strings, including nested arrays and objects. Use the exact field names supported by your provider. Leave the response field blank for a binary audio file. For JSON containing base64 audio, enter a path such as `audioContent` or `data.0.audio`. The per-request response limit is 24 MiB. Each request contains up to 1,000 characters. Check your provider's limits before a batch.
+Sun Studio substitutes the values in strings, including nested arrays and objects. Use the exact field names supported by your provider. Leave the response field blank for a binary audio file. For JSON containing base64 audio, enter a path such as `audioContent` or `data.0.audio`. The per-request response limit is 24 MiB. Each request contains up to 1,000 characters. Check your provider's limits before a batch.
 
 For services that use asynchronous jobs, WebSockets, signed requests, raw PCM, or a proprietary SDK, run an adapter exposing that simple HTTP contract, or use **Edit scene → Voiceover → Import a recording**. Select one WAV, MP3, FLAC, Ogg, M4A or WebM recording per scene, up to 16 MiB and ten minutes. Preview and accept the revision. Recordings are normalized locally. The scene follows the measured duration. Review its captions against what was actually spoken. The import does not transcribe audio.
 

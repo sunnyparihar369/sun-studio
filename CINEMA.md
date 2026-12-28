@@ -1,6 +1,6 @@
-# Procedural animation in Sunny Studio
+# Procedural animation in Sun Studio
 
-In **New video**, choose **Use an existing template**, **Sunny Original** and **Preset animation**. Leave narration off to try the demos without model calls. Review the script and storyboard, then play the shot on the timeline. Choosing Creative Animator during setup asks a configured agent for a fresh shot.
+In **New video**, choose **Use an existing template**, **Sun Original** and **Preset animation**. Leave narration off to try the demos without model calls. Review the script and storyboard, then play the shot on the timeline. Choosing Creative Animator during setup asks a configured agent for a fresh shot.
 
 | Template | Duration | Techniques |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ In **New video**, choose **Use an existing template**, **Sunny Original** and **
 | Slipstream | 10 s | Two procedural coupes, lane changes, distance-driven wheels and camera cuts |
 | Below the blue | 15 s | Procedural whale surfaces, two swimming cycles, a moving camera and suspended particles |
 
-The first two templates contain the story sequences from the [launch films](https://github.com/sunnyparihar369/sunny-studio/releases/tag/v0.1.0-beta.1). Their finished edits also include a product walkthrough or reveal and a soundtrack.
+The first two templates contain the story sequences from the [launch films](https://github.com/sunnyparihar369/sun-studio/releases/tag/v0.1.0-beta.4). Their finished edits also include a product walkthrough or reveal and a soundtrack.
 
 The programs use QuickJS, with validated Three.js commands for spatial shots. The included PNGs are review sheets and thumbnails. The animation is in the compressed command tracks. No external image or image generation service is needed.
 
@@ -49,7 +49,7 @@ To regenerate the fencers, coupes and whale, run `node studio/build-examples.mjs
 
 ### ARC 55
 
-Open **ARC 55 | Sunny Optics** with preset animation and no new narration to play the original timed cut. The demo keeps its captions hidden until you add a voice. If you change its duration or cut points, retime or replace the mechanical effects to fit the new cut.
+Open **ARC 55 | Sun Optics** with preset animation and no new narration to play the original timed cut. The demo keeps its captions hidden until you add a voice. If you change its duration or cut points, retime or replace the mechanical effects to fit the new cut.
 
 The [shot program](studio/arc55.shot.txt) controls the camera, aperture, focus travel, separation, lighting and title. The [3D model](src/optics.mjs) builds the barrel, coatings, engraved markings and iris from geometry and procedural shading. Its scale and optical surfaces are illustrative. The markings are drawn locally. The light reflections follow the viewing angle. No photographs are used.
 
@@ -59,7 +59,7 @@ Run `node studio/build-arc55.mjs` to regenerate the template, its [sound effects
 
 ## Export checks
 
-Select 480p for quick tests, 720p or 1080p for standard exports, or 2160p where resources allow. Use `python scripts/benchmark.py` to exercise the two-scene cold render, warm cache, audio change and single visual edit. It creates local test output under `out/sunny-export-check` and checks stream durations. It makes no paid API requests.
+Select 480p for quick tests, 720p or 1080p for standard exports, or 2160p where resources allow. Use `python scripts/benchmark.py` to exercise the two-scene cold render, warm cache, audio change and single visual edit. It creates local test output under `out/sun-export-check` and checks stream durations. It makes no paid API requests.
 
 ## Experimental geometry import
 

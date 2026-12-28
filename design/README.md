@@ -1,6 +1,6 @@
-# Sunny Studio mascots
+# Sun Studio mascots
 
-The app displays twelve original portraits from `studio/mascots/`. No 3D software is required to run Sunny Studio. The models are built using Blender geometry and procedural materials. Each character has a separate collection and a parent object for posing. The MIT license in the project root covers these original assets and the generator.
+The app displays twelve original portraits from `studio/mascots/`. No 3D software is required to run Sun Studio. The models are built using Blender geometry and procedural materials. Each character has a separate collection and a parent object for posing. The MIT license in the project root covers these original assets and the generator.
 
 ## Rebuild
 
@@ -13,7 +13,7 @@ $env:SAVE_CAST = "1"
 python design/mascots.py
 ```
 
-The scene is saved in `out/mascot-tools/Sunny-Cast.blend`. Transparent PNGs are in `out/mascot-tools/renders/`. For a faster preview, set `CAST_SIZE` to 368 and `CAST_SAMPLES` to 10. To render selected roles, set `ONLY` to comma-separated slugs from `studio/cast.mjs`.
+The scene is saved in `out/mascot-tools/Sun-Cast.blend`. Transparent PNGs are in `out/mascot-tools/renders/`. For a faster preview, set `CAST_SIZE` to 368 and `CAST_SAMPLES` to 10. To render selected roles, set `ONLY` to comma-separated slugs from `studio/cast.mjs`.
 
 Use FFmpeg to create the application portraits. For example, to replace the Director's portrait, run
 

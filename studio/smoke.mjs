@@ -1,3 +1,4 @@
+import { studioSetting } from './environment.mjs';
 import { cast } from './cast.mjs';
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
@@ -6,14 +7,14 @@ import assert from 'node:assert/strict';
 
 import { browser as executable } from './browser.mjs';
 
-const port = process.env.SUNNY_PORT || '3945',
+const port = studioSetting('PORT') || '3945',
   url = 'http://127.0.0.1:' + port;
 const server = spawn(process.execPath, ['studio/server.mjs'], {
   windowsHide: true,
   stdio: 'inherit',
   env: {
     ...process.env,
-    SUNNY_PORT: port,
+    SUN_STUDIO_PORT: port,
     PAISA_SKILLS_DIR: 'out/no-skills',
     LEMO_OPUSCAR_HOME: 'out/no-gallery',
   },
@@ -51,7 +52,12 @@ try {
   await page.goto(url + '/advanced');
   assert.equal(page.url(), url + '/');
   await page.locator('.studioHead').waitFor();
-  assert.equal(await page.title(), 'Sunny Studio');
+  assert.equal(await page.title(), 'Sun Studio');
+  assert.equal(await page.locator('.studioHead .brand').textContent(), 'Sun Studio');
+  assert.equal((await (await fetch(url + '/ready')).json()).app, 'sun-studio');
+  const mark = page.locator('.studioHead .brand img');
+  assert.equal(await mark.getAttribute('src'), '/sun.svg');
+  await mark.evaluate(img => img.decode());
   await button('Manual').waitFor();
   await button('Autopilot').waitFor();
   const inspectTeam = async () => {
@@ -139,8 +145,8 @@ try {
     assert.ok(r.ok, d.error);
     return d;
   };
-  if(process.env.SUNNY_TEST_SPEECH==='1')await (await import('./speech-smoke.mjs')).speechSmoke(post,url);
-  if (process.env.SUNNY_TEST_PREVIEW === '1') {
+  if(studioSetting('TEST_SPEECH')==='1')await (await import('./speech-smoke.mjs')).speechSmoke(post,url);
+  if (studioSetting('TEST_PREVIEW') === '1') {
     const input = {
       action: 'build',
       source: 'template',
@@ -188,7 +194,7 @@ try {
   await page.goto(url);
   await page.locator('.studioHead').waitFor();
   await page.evaluate(() => document.fonts.ready);
-  if (process.env.SUNNY_TEST_PREVIEW === '1') {
+  if (studioSetting('TEST_PREVIEW') === '1') {
     await page.locator('.timeline').waitFor();
     await page.getByLabel('Playback resolution').selectOption('480');
     await page.setViewportSize({width:390,height:844});

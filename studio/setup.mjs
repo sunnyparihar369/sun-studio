@@ -26,4 +26,4 @@ if (!browser()) {
 }
 const { prepareStyles } = await import('./style-library.mjs');
 await prepareStyles();
-console.log('Sunny Studio is ready.');
+console.log('Sun Studio is ready.');

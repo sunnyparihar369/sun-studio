@@ -9,7 +9,7 @@ export function overlapMetrics(a, b) {
   const ih = Math.max(0, iy1 - iy0);
   const inter = iw * ih;
   if (inter <= 0) return 0;
-  // Sunny passes fractional viewport coordinates. A one-pixel floor would
+  // Sun Studio passes fractional viewport coordinates. A one-pixel floor would
   // treat every label as a full-screen rectangle and hide real collisions.
   const areaA = (a.x1 - a.x0) * (a.y1 - a.y0);
   const areaB = (b.x1 - b.x0) * (b.y1 - b.y0);
