@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/sunnyparihar369/sunny-studio/archive/refs/heads/main.zip"><strong>Download ZIP</strong></a> &nbsp;·&nbsp;
+  <a href="#set-up-with-a-coding-agent">Set up with AI</a> &nbsp;·&nbsp;
   <a href="#make-your-first-cut">Quick start</a> &nbsp;·&nbsp;
   <a href="#made-in-sunny">Watch trailers</a> &nbsp;·&nbsp;
   <a href="docs/studio.md">Studio guide</a> &nbsp;·&nbsp;
@@ -28,9 +29,36 @@ https://github.com/user-attachments/assets/bb9bd088-352e-4198-ab6f-1a44e858a645
 
 Both trailers use hand-authored animation programs rendered with Sunny. The templates include the nine-scene chase, the orbit and the jellyfish. The [1080p downloads](https://github.com/sunnyparihar369/sunny-studio/releases/tag/v0.1.0-beta.1) include the full edits with sound.
 
+## Set up with a coding agent
+
+Copy the prompt below into Codex, Claude Code, or another coding agent running on your computer. The desktop workflow is tested on Windows.
+
+```text
+Install Sunny Studio on this computer and open it for me.
+
+1. Check my OS and look for an existing Sunny Studio installation.
+   Preserve my projects, settings, and local edits. For a fresh install,
+   clone or download https://github.com/sunnyparihar369/sunny-studio
+   into a new folder.
+2. Check for Node.js 22.14 or newer and npm. For MP4 export, also check
+   Python 3, FFmpeg, and FFprobe. Install missing tools from trusted
+   sources. Ask before making system-wide changes.
+3. In the project folder, run npm ci for a fresh install. Then run
+   npm run setup and npm run doctor. Check the reported style count.
+   A fresh online setup should have 100 styles. Retry an interrupted
+   download with npm run setup. Optional extras can stay uninstalled.
+4. Run node studio/open.mjs and open the local URL it prints. Verify
+   the studio loads, then tell me the URL, install folder, style count,
+   and whether MP4 export is ready. Explain any remaining blockers.
+
+Keep the server on localhost. Don't ask for API keys, connect accounts, use
+paid services, or publish anything. Show me how to preview Nine Lives
+without an AI account.
+```
+
 ## Make your first cut
 
-**Try a film without an AI account.** The included templates run locally. The desktop workflow is tested on Windows.
+**Try a film without an AI account.** The included templates run locally. If your agent already opened Sunny, skip to step 3.
 
 1. Install [Node.js 22.14 or newer](https://nodejs.org/). [Download Sunny Studio](https://github.com/sunnyparihar369/sunny-studio/archive/refs/heads/main.zip) and extract the ZIP.
 2. Double-click **Open Sunny Studio.cmd** while online. Setup installs dependencies, checks for a browser and prepares **100 styles**. Sunny Original is built in. The first run downloads 99 [Lemo-Opuscar styles](docs/studio.md#visual-production-desk) from GitHub (about 36 MB). No separate style installation is needed.
