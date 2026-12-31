@@ -10,7 +10,7 @@ import {providerStatus} from './providers.mjs';
 import {beginMeta,connectMetaToken,instagramToken,reel,checkCaption} from './instagram.mjs';
 import {chooseDestinations,receiptPath,receipts,deliverAll} from './destinations.mjs';
 import {account,connect,disconnect,tokenFor} from './channel.mjs';
-import {check,read,save,think,str,object,startScan,report,configure,updateChannel,refreshChannels} from './research.mjs';
+import {check,read,save,think,str,object,startScan,startPitches,report,configure,updateChannel,refreshChannels} from './research.mjs';
 
 const dir='out/desk/';
 const hash=data=>createHash('sha256').update(data).digest('hex');
@@ -290,7 +290,7 @@ async function action(id,op,b){
 }
 export function overview(){
  const r=report();
- return {provider:providerStatus().label,working:r.work,time:r.report?.time,count:r.report?.ideas.length,auto:r.settings.auto,error:r.error,gemini:r.gemini,
+ return {provider:providerStatus().label,working:r.work,time:r.report?.time,count:(r.report?.ideas.length||0)+(r.manual?.ideas.length||0),auto:r.settings.auto,error:r.error,gemini:r.gemini,
   publishing:[...tasks.values()].find(v=>v.working)?.working};
 }
 export async function handle(op,b){
@@ -298,6 +298,7 @@ export async function handle(op,b){
  if(op==='track-channel'){await updateChannel(b);return report()}
  if(op==='refresh-channels'){await refreshChannels();return report()}
  if(op==='configure'){configure(b);return report()}
+ if(op==='pitch-sources'){startPitches(b);return report()}
  if(op==='scan'){startScan();return report()}
  if(op==='connect')return connect(b.client);
  if(op.startsWith('zernio-')||['setup-app','connect-meta','import-meta','disconnect'].includes(op))check(![...tasks.values()].some(t=>t.working),'Wait for Publisher to finish.');

@@ -2,7 +2,7 @@ import {chooseDestinations} from './destinations.mjs';
 import {randomUUID} from 'node:crypto';
 import {specification} from './spec.mjs';
 import {actions,cameras,sets,lights} from './film.mjs';
-import {guide} from './skills.mjs';
+import {editorialGuide} from './skills.mjs';
 import {check,think,object,str,report,scan,save} from './research.mjs';
 
 const short=(v,n)=>typeof v==='string' && v.trim().length>0 && v.length<=n;
@@ -112,15 +112,15 @@ export async function choosePitch(r,previous,styles,decide=think,spec={}){
  const used=new Set(previous.map(x=>x.topic?.trim().toLowerCase()).filter(Boolean));
  const candidates=r.ideas.filter(x=>short(x.topic,200)&&short(x.hook,400)&&x.ids?.length&&!used.has(x.topic.trim().toLowerCase()));
  check(candidates.length,'No unused research pitches with sources. Run a fresh scan.');
- const choices=candidates.map((x,i)=>({index:i,topic:x.topic,hook:x.hook,reason:x.reason,verify:x.verify,
+ const choices=candidates.map((x,i)=>({index:i,topic:x.topic,hook:x.hook,reason:x.reason,verify:x.verify,pattern:x.pattern,visual:x.visual,mode:x.mode,
   evidence:r.videos.filter(v=>x.ids.includes(v.id)).map(({title,avg,recent,seconds,opening,baseline})=>({title,avg,recent,seconds,opening,baseline}))}));
  const result=await decide(object({index:{type:'integer',minimum:0,maximum:choices.length-1},style:{type:'string',enum:styles},reason:str}),
-  guide('plan','viral')+'Choose a story with a provable ending in '+spec.duration+' seconds for this '+spec.kind+'. Prefer a single reveal for Shorts or successive linked discoveries for long form. Weigh baseline.multiple relative to the recent median for similar-length uploads when present. Select ONE well-supported original Indian business explainer pitch and a matching vector animation style. Compare relevant YouTube evidence, freshness and visual clarity. Recent means views/hour since last observation and avg means lifetime average. Do not infer retention. Avoid repetition, unsupported news claims or advice. Return a concise rationale. Past topics: '+JSON.stringify([...used].slice(0,30))+' Candidates: '+JSON.stringify(choices));
+  editorialGuide('plan','viral')+'Choose a story with a provable ending in '+spec.duration+' seconds for this '+spec.kind+'. Prefer a single reveal for Shorts or successive linked discoveries for long form. Weigh baseline.multiple relative to the recent median for similar-length uploads when present. Select ONE original pitch in the creator’s niche and a matching animation style. For inspired ideas, the source supports a storytelling pattern only. New claims need independent verification. Fiction needs a clear premise and payoff. Compare relevant YouTube evidence, freshness and visual clarity. Recent means views/hour since last observation and avg means lifetime average. Do not infer retention. Avoid repetition, unsupported news claims or advice. Return a concise rationale. Past topics: '+JSON.stringify([...used].slice(0,30))+' Candidates: '+JSON.stringify(choices));
  const selected=candidates[result.index];
  check(selected&&styles.includes(result.style),'Invalid selection from director.');
  return {topic:selected.topic,hook:selected.hook,reason:result.reason,style:result.style,ids:selected.ids,
-  brief:[selected.topic,'Research rationale (lead only): '+selected.reason,'Evidence gaps: '+selected.verify,
-    'Treat every amount as hypothetical and say that clearly in the opening scenes. Explain a worked example, with steps and assumptions. Avoid real company financial claims, advice, or unverified rates.'].join('\n')};
+  brief:[selected.topic,selected.visual?'Opening shot · '+selected.visual:'','Research rationale (lead only): '+selected.reason,'Evidence gaps: '+selected.verify,
+    'Treat popularity as a creative signal only. Verify factual claims, label hypothetical examples and keep fictional rules consistent. Avoid advice and unverified financial claims.'].join('\n')};
 }
 
 export async function automate(settings,ctx,{getReport=report,refresh=scan,decide=think}={}){

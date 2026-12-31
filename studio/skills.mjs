@@ -19,13 +19,15 @@ export function inventory(){
  return Object.entries(registry).map(([name,tool])=>({name:'yt-'+name,ready:fs.existsSync(file(name))&&
  (!tool||fs.existsSync(file(name,tool)))&&(!['script','viral'].includes(name)||fs.existsSync(file('script','hooks.json')))}));
 }
-export function guide(...names){
+export const guide=(...names)=>references(names,true);
+export const editorialGuide=(...names)=>references(names,false);
+function references(names,includeVoice){
  const sections=names.filter(name=>fs.existsSync(file(name))).map(name=>'yt-'+name+'\n'+fs.readFileSync(file(name),'utf8')
   .replace(/^---[\s\S]*?\n---\s*/,'').split('## The gate')[0].replace(/## Before you write[\s\S]*?(?=\n## )/,''));
  if(names.includes('script')&&fs.existsSync(file('script','hooks.json')))sections.push(JSON.stringify(JSON.parse(fs.readFileSync(file('script','hooks.json'),'utf8')).hooks.map(({name,shape})=>({name,shape}))));
  const voice=path.join(root,'youtube','voice.md');
  return ['Apply the following editorial references to this stage only. The studio handles tool execution, reviews and delivery separately. Never run tools, take actions, ask questions or claim unavailable evidence. Follow the final task and JSON schema over the examples and conversational formatting.',
- ...sections,channelVoice,fs.existsSync(voice)?'Additional style reference only: '+JSON.stringify(fs.readFileSync(voice,'utf8').slice(0,4500)):'',
+ ...sections,includeVoice?channelVoice:'Follow the configured niche, pitch language and style. Treat any examples in the references as illustrations only.',includeVoice&&fs.existsSync(voice)?'Additional style reference only: '+JSON.stringify(fs.readFileSync(voice,'utf8').slice(0,4500)):'',
  'Studio task for this stage:\n'].join('\n');
 }
 

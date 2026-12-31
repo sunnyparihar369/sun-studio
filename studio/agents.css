@@ -77,3 +77,16 @@
 .agency .connect code{overflow-wrap:anywhere}
 .agency .reelConsent{color:#fdcd83;line-height:1.5}
 .agency .multiReview{flex-wrap:wrap;max-height:42vh;overflow:auto;overflow-wrap:anywhere}
+
+.pitchOptions,.pitchActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agency .pitchOptions{padding:12px 0;gap:14px;border-bottom:1px solid var(--border)}
+.agency .pitchOptions label,.pitchOptions span{font-size:12px;margin:0;display:grid;gap:6px;color:var(--sub);min-width:0;flex:1 1 138px}
+.pitchOptions strong{color:#fff;overflow-wrap:anywhere;font-size:13px}
+.pitchOptions select{font:inherit;min-width:0;background:#101215;color:#fff;border:1px solid #393b41;border-radius:7px;padding:8px}
+.agency .pitchActions button{padding:8px 10px;font-size:12px}
+.agency .pitchActions button:first-child{color:var(--accent)}
+.agency .source .pitchActions{margin-top:8px}
+.agency .pitchReview{padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+.pitchReview summary{cursor:pointer;color:#8cddcb}
+.pitchCard,.pitchReview,.agency .source{overflow-wrap:anywhere}
+@media(max-width:560px){.pitchOptions span{flex-basis:100%}.agency .source img{width:82px}.researchFoot{flex-wrap:wrap}.agency .pitchActions{gap:5px}}

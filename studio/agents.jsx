@@ -42,7 +42,7 @@ function WindowControl({value,change,disabled}){
  <small>{Intl.DateTimeFormat().resolvedOptions().timeZone} · Custom dates stay fixed on daily scans.</small></>:<small>Rolling window · updated each scan</small>}
  </fieldset>;
 }
-function Source({v,onTrack,blocked}){
+function Source({v,onTrack,blocked,onPitch}){
  const b=v.baseline;
  return <div className="source"><a href={click(v.id)} target="_blank" rel="noreferrer">
  <img loading="lazy" alt="" referrerPolicy="no-referrer" onError={ev=>ev.currentTarget.hidden=true} src={'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg'}/>
@@ -52,9 +52,11 @@ function Source({v,onTrack,blocked}){
  b?<p>{b.multiple}× · Previous method, including this video. Scan again for a new comparison.</p>:<p>{v.baselineError||'No reliable baseline available yet.'}</p>}
  {b?.formula&&<p>yt-viral · {b.formula}</p>}
  {v.opening&&<p><strong>Opening · Gemini</strong> {v.opening}</p>}{v.problem&&<p className="error">{v.problem}</p>}
- {onTrack&&<button className="outline trackSource" disabled={blocked} onClick={()=>onTrack(v.channelId)}><Plus/> Track {v.channel}</button>}</div>
+ {(onTrack||onPitch)&&<div className="pitchActions">
+ {onPitch&&<button className="outline trackSource" disabled={blocked||!v.views} onClick={()=>onPitch(v.id)}>Pitch from this video</button>}
+ {onTrack&&<button className="outline trackSource" disabled={blocked} onClick={()=>onTrack(v.channelId)}><Plus/> Track {v.channel}</button>}</div>}</div>
 }
-function UploadList({videos,blocked,track}){
+function UploadList({videos,blocked,track,onPitch}){
  const [sort,order]=useState(track?'best':'latest'),[limit,more]=useState(10);
  const hits=videos.filter(v=>v.baseline?.label==='Outlier');
  const sorted=sort==='latest'?[...videos].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)):
@@ -62,9 +64,10 @@ function UploadList({videos,blocked,track}){
  if(!videos.length)return <p>No eligible public uploads in this window.</p>;
  return <>
  <div className="uploadsHead"><strong>{videos.length} {videos.length===1?'upload':'uploads'} · {hits.length} {hits.length===1?'outlier':'outliers'}</strong>
+ <div className="pitchActions">{hits.length>0&&onPitch&&<button className="outline" disabled={blocked} onClick={()=>onPitch()}>Pitch from outliers</button>}
  <select aria-label="Filter uploads" value={sort} onChange={ev=>{order(ev.target.value);more(10)}}>
- <option value="latest">Latest first</option><option value="best">Highest multiple</option><option value="hits">Outliers only</option></select></div>
- {sorted.slice(0,limit).map(v=><Source key={v.id} v={v} onTrack={track?.(v)} blocked={blocked}/>)}
+ <option value="latest">Latest first</option><option value="best">Highest multiple</option><option value="hits">Outliers only</option></select></div></div>
+ {sorted.slice(0,limit).map(v=><Source key={v.id} v={v} onTrack={track?.(v)} onPitch={onPitch} blocked={blocked}/>)}
  {!sorted.length&&<p>No uploads reached 2× the channel median.</p>}
  {limit<sorted.length&&<button className="outline" onClick={()=>more(limit+10)}>Show more · {sorted.length-limit} remaining</button>}
  </>;
@@ -78,7 +81,7 @@ function Competitors({channels,tracking,run,blocked,period}){
  }}>
  <label>Track a YouTube channel<input placeholder="@handle, channel URL or channel ID" value={input} disabled={blocked} onChange={ev=>type(ev.target.value)}/></label>
  <button className="outline" disabled={blocked||!input.trim()}><Plus/> Track</button></form>
- <p>Tracking saves the channel and checks its public uploads now. Future scans include your watchlist, even when a topic search misses the channel.</p>
+ <p>Refresh uploads checks YouTube only. Pitch from a saved video or the strongest outliers using your AI provider. No new search or opening analysis is needed.</p>
  {tracking&&channels.length>0&&<p>Last upload check · {date(tracking.time)}<br/>{rangeText(tracking.range)}
  {changed(period,tracking.range.period)&&<strong className="mint"> · Refresh to use the selected window</strong>}</p>}
  {channels.map(c=>{
@@ -88,20 +91,50 @@ function Competitors({channels,tracking,run,blocked,period}){
   <button className="outline" disabled={blocked} aria-label={'Remove '+c.name} onClick={()=>run('track-channel',{remove:c.id})}>Remove</button></div>
   {data?.error?<p className="error">{data.error}</p>:!data?<p>Refresh uploads to check this channel.</p>:<>
   {data.limited&&<p className="notice">Partial history. This channel reached the 500-upload lookup limit. Earlier videos or comparisons may be missing.</p>}
-  <UploadList key={tracking.time} videos={data.videos}/></>}
+  <UploadList key={tracking.time} videos={data.videos} blocked={blocked} onPitch={videoId=>run('pitch-sources',{videoId,channelId:c.id,time:tracking.time})}/></>}
   </article>
  })}
  </>;
 }
-export function Research({close,produce,locked}){
+function PitchReview({result}){
+ const d=result?.diagnostics;
+ if(!result)return null;
+ return <>
+ {result.warning&&<p className="notice" role="status">{result.warning}</p>}
+ {d&&<details className="pitchReview" open={!!result.warning&&!!d.rejections.length}>
+  <summary>{d.drafted??0} drafted · {d.reviewed??0} reviewed · {d.accepted??0} accepted</summary>
+  {d.rejections.map(({id,reason},i)=>{
+   const source=result.videos.find(v=>v.id===id);
+   return <p key={i}>{source&&<strong>{source.title} · </strong>}{reason}</p>
+  })}
+  {!d.rejections.length&&<p>{d.reviewed?'No individual drafts were rejected.':'No drafts reached the reviewer.'}</p>}
+ </details>}
+ </>;
+}
+function PitchList({result,track,blocked,locked,produce}){
+ return result?.ideas.map((idea,i)=><article key={idea.topic+i} className="pitchCard">
+  <code>{idea.mode==='inspired'?'ORIGINAL PREMISE':'SOURCE QUESTION'}{idea.style?' · '+idea.style:''}</code>
+  <h3>{idea.topic}</h3>
+  <strong>Suggested hook</strong><blockquote>{idea.hook}</blockquote>
+  {idea.visual&&<p><strong>Opening shot</strong> · {idea.visual}</p>}
+  {idea.pattern&&<p><strong>Storytelling pattern</strong> · {idea.pattern}</p>}
+  <p>{idea.reason}</p><p><strong>Verify before scripting</strong> · {idea.verify}</p>
+  <strong>{idea.mode==='inspired'?'Inspiration':'Source video'}</strong>
+  {idea.ids.map(id=>{const v=result.videos.find(x=>x.id===id);return v&&<Source key={id} v={v} onTrack={track(v)} blocked={blocked}/>})}
+  <button className="outline" disabled={locked} onClick={()=>produce(idea)}><Plus/> Use as production brief</button>
+ </article>);
+}
+export function Research({close,produce,locked,style}){
  const [state,set]=useState(),[draft,edit]=useState(),[err,warn]=useState(''),[busy,wait]=useState(false),[tab,choose]=useState('Pitches');
  async function run(op,args={}){
   wait(true);warn('');
   try{
    const adding=op==='track-channel'&&args.input;
    let s;
-   if(op==='scan'||op==='refresh-channels'||adding)await call('configure',draft);
-   s=await call(op,op==='configure'?draft:args);
+   const preferences={...draft,style:{slug:style?.slug||'original'}};
+   if(op==='scan'||op==='pitch-sources'||op==='refresh-channels'||adding)await call('configure',preferences);
+   s=await call(op,op==='configure'?preferences:args);
+   if(op==='pitch-sources'||op==='scan')choose('Pitches');
    if(adding){
     set(s);edit(s.settings);choose('Competitors');
     s=await call('refresh-channels');
@@ -120,39 +153,55 @@ export function Research({close,produce,locked}){
   return ()=>{live=false;clearInterval(timer)}
  },[!!state?.work]);
  const r=state?.report,blocked=busy||!!state?.work;
- const vids=r?.top.map(id=>r.videos.find(v=>v.id===id)).filter(Boolean)||[];
- const tracking=tab==='Competitors';
- const track=v=>draft.channels.some(c=>c.id===v.channelId)?null:input=>run('track-channel',{input});
+ const vids=r?.top?.map(id=>r.videos.find(v=>v.id===id)).filter(Boolean)||[];
+ const tracking=tab==='Competitors',manual=state?.manual;
+ const lists=[manual,r].filter(Boolean).sort((a,b)=>b.time-a.time);
+ const context={track:v=>draft.channels.some(c=>c.id===v.channelId)?null:input=>run('track-channel',{input}),blocked,locked,produce};
+ const track=context.track;
  return <Window title="Researcher" close={close} wide>
  {err&&<p className="error" role="alert">{err}</p>}
  {draft&&<>
  <div className="stats"><span><Radar/> {r?.videos.length||0} videos in last scan</span><span>{vids.filter(v=>v.opening).length} openings analyzed</span><span>{state.settings.auto?'Daily scan on':'Manual scans'}</span></div>
  <WindowControl value={draft.period} change={period=>edit({...draft,period})} disabled={blocked}/>
  <div className="tabs researchTabs">{['Pitches','Source videos','Competitors','Scan settings'].map(t=><button key={t} className={tab===t?'on':''} onClick={()=>choose(t)}>{t}</button>)}</div>
- {state.work&&<p className="working"><LoaderCircle className="spin"/>{state.work}</p>}
+ <div className="pitchOptions">
+  <span>Animation style<strong>{style?.name||'Sun Original'}</strong></span>
+  <label>Pitch direction<select value={draft.mode} disabled={blocked} onChange={e=>edit({...draft,mode:e.target.value})}>
+   <option value="inspired">Original premise</option><option value="source">Same question</option>
+  </select></label>
+  <label>Pitch language<select value={draft.language} disabled={blocked} onChange={e=>edit({...draft,language:e.target.value})}>
+   {['Roman Hinglish','English','Hindi'].map(language=><option key={language}>{language}</option>)}
+  </select></label>
+ </div>
+ {state.work&&<p role="status" className="working"><LoaderCircle className="spin"/>{state.work}</p>}
  {busy&&!state.work&&<p className="working"><LoaderCircle className="spin"/>Checking settings and channels…</p>}
- {!tracking&&(state.error||r?.warning)&&<p className="error">{state.error||r.warning}</p>}
+ {state.error&&<p className="error" role="alert">{state.error}</p>}
  {tab==='Scan settings'?<fieldset disabled={blocked}>
- <label>Search topics · up to three, separated by commas<textarea value={draft.query} onChange={e=>edit({...draft,query:e.target.value})}/></label>
+ <label>Search topics · up to five, separated by commas<textarea maxLength={220} value={draft.query} onChange={e=>edit({...draft,query:e.target.value})}/></label>
  <label className="line"><input type="checkbox" checked={draft.auto} onChange={e=>edit({...draft,auto:e.target.checked})}/> Run every 24 hours while the studio server is running</label>
  <label className="line"><input type="checkbox" checked={draft.inspect} onChange={e=>edit({...draft,inspect:e.target.checked})}/> Analyze up to three public openings via Gemini per scan</label>
- <p>Full scans use YouTube quota and your selected AI provider. Gemini may charge for opening analysis. Refreshing competitor uploads alone uses only YouTube quota. Missed daily scans run on restart.</p>
+ <p>Original premise borrows a storytelling technique for a new subject. Same question keeps the subject and question from the source. Select a style in Studio before scanning. Full scans use YouTube quota and your selected AI provider. Gemini may charge for opening analysis. Refreshing competitor uploads alone uses only YouTube quota. Missed daily scans run on restart.</p>
  <p>YouTube key {state.key?'available':'missing'} · Gemini key {state.gemini?'available':'missing'}</p>
  <button className="outline" disabled={blocked} onClick={()=>run('configure')}><Check/> Save settings</button></fieldset>:<>
  {tracking?<Competitors channels={draft.channels} tracking={state.tracking} run={run} period={draft.period} blocked={blocked}/>:<>
- <p>{r?'Last scan · '+rangeText(r.range)+' · India':'No completed scan yet.'}<br/>{r?.query}</p>
- {r&&(r.needsRefresh||changed(draft.period,r.range?.period)||draft.query!==r.query)&&<p className="notice">Showing the previous report. Scan now to apply your current settings.</p>}
- {r?.version===2&&<p>{r.newChannels} of {vids.length} shortlisted channels are new · {r.baselineWarning||(r.compared||0)+' channel comparisons'}</p>}
  {tab==='Pitches'?<>
- {r&&<p className="notice">Hooks are original suggestions. {vids.some(v=>v.opening)?'Only sources marked “Opening · Gemini” include footage analysis.':'This scan used titles and public metrics only.'}</p>}
- {r?.ideas.length?r.ideas.map((idea,i)=><article key={i}>
- <code>IDEA 0{i+1} · OUR ANGLE</code><h3>{idea.topic}</h3>
- <strong>Suggested hook</strong><blockquote>{idea.hook}</blockquote>
- <p>{idea.reason}</p><p><strong>Verify before scripting</strong> · {idea.verify}</p>
- <strong>Source video</strong>
- {idea.ids.map(id=>{const v=vids.find(x=>x.id===id);return v&&<Source key={id} v={v} onTrack={track(v)} blocked={blocked}/>})}
- <button className="outline" disabled={locked} onClick={()=>produce(idea)}><Plus/> Use as production brief</button></article>):<p>No verified source matches for a pitch yet. Check Source videos or scan again.</p>}
- </>:<UploadList videos={vids} track={track} blocked={blocked}/>}
+  <p>{draft.mode==='source'?'Keep the source subject and question. Tell it from a different angle.':'Use a storytelling pattern from the source to create a different story.'} Views suggest interest. Verify facts separately.</p>
+  {!lists.length&&<p>Scan for ideas or pick a saved upload in Competitors.</p>}
+  {lists.map(list=><section key={list===r?'scan':'manual'}>
+   <h3>{list===r?'Topic scan':'Selected uploads · '+list.source}</h3>
+   <p>{date(list.time)} · {list===r?list.query:'Recent picks, newest first'}{list.style?' · '+list.style.name:''}</p>
+   {list===r&&r.needsRefresh&&<p className="notice">This scan used earlier settings. Scan again or choose a saved video to pitch with your current settings.</p>}
+   <PitchReview result={list}/>
+   {list===r&&!r.ideas.length&&vids.some(v=>v.baseline?.label==='Outlier')&&
+    <button className="outline" disabled={blocked} onClick={()=>run('pitch-sources',{time:r.time})}>Pitch from saved outliers</button>}
+   <PitchList result={list} {...context}/>
+  </section>)}
+ </>:<>
+  <p>{r?'Last scan · '+rangeText(r.range):'No completed scan yet.'}<br/>{r?.query}</p>
+  {r&&(r.needsRefresh||changed(draft.period,r.range?.period)||draft.query!==r.query)&&<p className="notice">These are saved results. Scan now to update the sources.</p>}
+  {r?.version===2&&<p>{r.newChannels} new channels · {r.baselineWarning||(r.compared||0)+' channel comparisons'} · Only videos marked “Opening · Gemini” include footage analysis.</p>}
+  <UploadList videos={vids} track={track} blocked={blocked} onPitch={videoId=>run('pitch-sources',{videoId,time:r.time})}/>
+ </>}
  </>}
  </>}
  <div className="footer researchFoot"><details><summary>How outliers work</summary><p>An outlier has at least twice the median views of 4–10 earlier videos from that channel, between half and twice its length. The video itself is excluded. The median can use uploads before the selected window.</p>
@@ -313,7 +362,7 @@ function Publisher({close,job,archive,restore,locked}){
  </div>}
  </Window>
 }
-export function Agents({job,archive,restore,produce,locked}){
+export function Agents({job,archive,restore,produce,locked,style}){
  const [which,open]=useState(''),[data,set]=useState({});
  useEffect(()=>{
   const update=()=>fetch('/agents').then(r=>r.json()).then(set).catch(()=>{});
@@ -325,7 +374,7 @@ export function Agents({job,archive,restore,produce,locked}){
  <button onClick={()=>open('research')}><Mascot role="Researcher" active={!!data.working}/><div>Researcher<span>{data.working||data.error||(data.count?data.count+' pitches · '+(data.auto?'Daily':'Manual'):'Topic discovery')}</span></div><ChevronRight/></button>
  <button onClick={()=>open('publish')}><Mascot role="Publisher" active={!!data.publishing}/><div>Publisher<span>{data.publishing||(job.movie?'Package MP4':'SEO & delivery')}</span></div><ChevronRight/></button>
  </div>
- {which==='research'&&<Research close={close} locked={locked} produce={idea=>{close();produce(idea)}}/>}
+ {which==='research'&&<Research style={style} close={close} locked={locked} produce={idea=>{close();produce(idea)}}/>}
  {which==='publish'&&<Publisher key={job.id} close={close} job={job} archive={archive} restore={restore} locked={locked}/>}
  </>
 }

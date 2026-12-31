@@ -128,7 +128,7 @@ function App({initial}){
  });
  const start=()=>{open('setup');api('/init').then(x=>settings(x.config)).catch(err=>warn(err.message))};
  const choosePitch=idea=>{
-  const brief=[idea.topic,'Why this idea: '+idea.reason,'Evidence gaps: '+idea.verify,'These notes are leads only. Choose one answerable question and deliver the answer. Use a clearly hypothetical example if needed.'].join('\n');
+  const brief=[idea.topic,idea.visual&&'Opening shot · '+idea.visual,idea.pattern&&'Storytelling pattern · '+idea.pattern,'Why this idea · '+idea.reason,'Evidence gaps · '+idea.verify,'Use original scenes. Verify factual claims, label hypotheses and keep a fictional premise consistent.'].filter(Boolean).join('\n');
   change(d=>({...d,source:'research',research:{brief,hook:idea.hook.slice(0,350)}}));start();
  }
  const recent=r=>act(async()=>{const episode=await api('/out/desk/'+r.id+'/episode.json');set({...r,episode,status:'done',logs:[],agents:job.agents.map(({name})=>({name,state:'skipped',note:'Archived run'}))});format(r.format);pick(r.style);open('');change(fresh())});
@@ -181,8 +181,8 @@ function App({initial}){
  <div className="tabs"><button className={!log?'on':''} onClick={()=>activity(false)}>Agents</button><button className={log?'on':''} onClick={()=>activity(true)}><Activity/> Activity</button><button onClick={()=>open('skills')}>Skills</button></div>
  <button className="editLaunch" disabled={!liveOpen&&!editing} onClick={()=>liveOpen?chatWith('Director'):launchEditor(0,'Chat','Director',true)}>
  <Mascot role="Director" active={liveOpen}/><span><strong>Chat with Director</strong><small>{liveOpen?'Live · Coordinates the team':editing?'Script, visuals, sound & editing':'Available during production'}</small></span><ChevronRight/></button>
- <Agents job={job} locked={lock} archive={archive} restore={recent} produce={choosePitch}/>
- {panel==='pitches'&&<Research close={()=>open('setup')} locked={lock} produce={choosePitch}/>}
+ <Agents style={current} job={job} locked={lock} archive={archive} restore={recent} produce={choosePitch}/>
+ {panel==='pitches'&&<Research style={current} close={()=>open('setup')} locked={lock} produce={choosePitch}/>}
  <div className={'jobs'+(log||detail!==-1?' expanded':'')}>{log?<>{job.logs.length===0&&<p>Events will appear here when production starts.</p>}{job.logs.map((l,k)=><article key={k}><code>{stamp(l.time)}</code> {l.source||job.agents[l.i].name}<p>{l.note}</p></article>)}</>:job.agents.map((a,i)=>{
  const agentName=i===2&&['creative','spatial'].includes(e?.animation)?'Creative Animator':a.name;return <React.Fragment key={a.name}><button className={'agent '+a.state} onClick={()=>editing?launchEditor(0,'Chat',agentName,true):liveOpen?chatWith(agentName):expand(detail===i?-1:i)}>
  <Mascot role={agentName} active={a.state==='working'}/><div><strong>{agentName}</strong>{a.state==='working'&&<code> {time(Math.max(0,elapsed-a.start)/1000)}</code>}<span title={a.note}>{['working','failed'].includes(a.state)?a.note:agentName==='Art director'?'Visuals only · Style & staging':['waiting','skipped'].includes(a.state)?notes[i]:a.note}</span></div>

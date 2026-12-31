@@ -91,6 +91,8 @@ The Windows launcher tries port 3927 if 3917 is busy. The direct Meta sign-in ca
 | Creative decision | Where to make it |
 | --- | --- |
 | Turn a brief into a storyboard | In **Agent settings**, connect Codex, Claude Code or OpenCode. Start with a topic, your own script or a research pitch. |
+| Find a story for any niche | Select an animation style and open **Researcher**. In **Scan settings**, enter up to five topics. **Scan now** searches YouTube and uses your selected writing provider. |
+| Pitch from a saved video | In **Competitors** or **Source videos**, use **Pitch from this video** or **Pitch from outliers**. These reuse saved results and call your writing provider without a new YouTube search or Gemini analysis. |
 | Change a single shot | Select its timeline clip and direct the edit. Review the preview before exporting. [Animation guide](CINEMA.md) |
 | Choose a look | Search Sun Original and 99 styles from Lemo-Opuscar by Lemomo (LemoLab). [Style installation, credits and terms](docs/studio.md#visual-production-desk) |
 | Narrate a film | Add OpenAI, ElevenLabs, Google Cloud, Sarvam, an OpenAI-compatible server or a custom HTTP voice service. [Voice profiles](docs/voice-and-series.md) |

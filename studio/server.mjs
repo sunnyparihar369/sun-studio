@@ -16,7 +16,7 @@ const portraits=new Set(cast.map(member=>member.src));
 import {budget,direct,draftSchema,reviewStory,spokenWords,verifyStoryCut,wordCount} from './story.mjs';
 import {channelVoice} from './skills.mjs';
 import {askAgent,providerStatus,selectProvider,testProvider} from './providers.mjs';
-import {schedule} from './research.mjs';
+import {schedule,researchStyle} from './research.mjs';
 import {guide as editorial,hooks,line,pacing} from './skills.mjs';
 import {workbench} from './workbench.mjs';
 import {revisions} from './revisions.mjs';
@@ -730,7 +730,8 @@ http.createServer(async(req,res)=>{
    if(u==='/skills')return reply(await workbench(body,history()));
    if(u.startsWith('/yt/')){
     if(busy&&state.mode==='auto')check(!u.startsWith('/yt/zernio-'),'Stop Autopilot before changing Zernio settings.');
-    if(busy&&state.mode==='auto')check(!['/yt/publish','/yt/save','/yt/package','/yt/connect','/yt/setup-app','/yt/connect-meta','/yt/import-meta','/yt/disconnect','/yt/scan','/yt/configure','/yt/track-channel','/yt/refresh-channels'].includes(u),'Stop Autopilot before starting another action.');
+    if(busy&&state.mode==='auto')check(!['/yt/publish','/yt/save','/yt/package','/yt/connect','/yt/setup-app','/yt/connect-meta','/yt/import-meta','/yt/disconnect','/yt/scan','/yt/pitch-sources','/yt/configure','/yt/track-channel','/yt/refresh-channels'].includes(u),'Stop Autopilot before starting another action.');
+    if(u==='/yt/configure')body.style=researchStyle(body.style?.slug,styles,styleGuide);
     return reply(await handle(u.slice(4),body));
    }
    if(u==='/series'){

@@ -15,7 +15,7 @@ export function scanRange(value,time){
  return {from,to,period};
 }
 export const inRange=(date,range)=>Date.parse(date)>=range.from&&Date.parse(date)<=range.to;
-export const scopeKey=s=>JSON.stringify([s.query,periodOf(s.period),(s.channels||[]).map(c=>c.id).sort()]);
+export const scopeKey=s=>JSON.stringify([s.query,periodOf(s.period),(s.channels||[]).map(c=>c.id).sort(),s.mode,s.language,s.style?.slug]);
 
 export function channelLookup(input){
  let text=String(input||'').trim();
