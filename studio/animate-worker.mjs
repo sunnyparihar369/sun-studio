@@ -4,12 +4,15 @@ import {library} from './motion-library.mjs';
 // Run only as a disposable child. Generated source is evaluated exclusively inside
 // WebAssembly, with no host functions, filesystem, module loader or network.
 import {getQuickJS} from 'quickjs-emscripten';
-import {motionTools,motionScan,costumes} from './motion-tools.mjs';
+import {motionAudit} from './motion-audit.mjs';
+import {motionTools,motionScan,costumes,dressCast} from './motion-tools.mjs';
 import {createCanvas} from '@napi-rs/canvas';
+import {spawnSync} from 'node:child_process';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {readcheck} from '../src/explainer.mjs';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {continuity} from './continuity.mjs';
 import {validateFrame,paintFrame} from '../src/motion.mjs';
 
 import {validateSpace} from '../src/spatial.mjs';
@@ -17,6 +20,8 @@ const api=`
 "use strict";
 
 const ops=[],sin=Math.sin,cos=Math.cos,PI=Math.PI,
+ watchPoint=(id,x,y,z=0,held=false)=>put('@point',id,x,y,z,held),
+ shotCut=()=>put('@cut'),
  clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,x)=>a+(b-a)*x,
  ease=x=>(x=clamp(x),x*x*(3-2*x)),
  rand=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},
@@ -37,12 +42,24 @@ const ops=[],sin=Math.sin,cos=Math.cos,PI=Math.PI,
   poly([x-w,y-w*.5-h,x,y-h,x+d,y-d*.5-h,x+d-w,y-(w+d)*.5-h],top)
  };
 `;
-// Only this fixed, local module is injected. No runtime import or host callbacks.
+// Only fixed, local math helpers are injected. No runtime imports or host callbacks.
+const armMath=readFileSync(new URL('../src/cinema/arm-rig.mjs',import.meta.url),'utf8').replace(/^export /gm,'');
+const movementMath=readFileSync(new URL('../src/cinema/performance.mjs',import.meta.url),'utf8').replace(/^export /gm,'');
+const performanceAPI=`const {perform,expression,settle,profile}=(()=>{${movementMath}
+return {perform,expression,settle,profile};})();`;
+const armAPI=`
+const studioLabel=(text,x,y,size=22,ink='#ffffff',bg='#132132')=>put('label',text,x,y,size,ink,bg);
+const rig2D=(()=>{
+${armMath}
+ return {arm:poseArm,hand:handShape,point:gripPoint,issues:armIssues,check:checkArm};
+})();`;
 const timing=readFileSync(new URL('../src/doorless/motion.mjs',import.meta.url),'utf8').replace(/^export /gm,'');
 const api3d=`
 const fx=(()=>{${timing}
  return {spring,stagger,springStagger,sceneWindow,smootherstep,noise2D,createRng,Easing,formatCompact};
 })();
+const film=options=>put('film',options),weather=(kind,density=.4,wind=0)=>put('weather',kind,density,wind),
+ spotlight=(x,y,z,tx,ty,tz,color,power=35,angle=.42,mist=.35)=>put('beam',x,y,z,tx,ty,tz,color,power,angle,mist);
 const world=name=>put('world',name),finish=name=>put('finish',name),
  lathe=(profile,color)=>put('lathe',profile,color),
  atmosphere=(color,density)=>put('atmosphere',color,density),
@@ -52,6 +69,7 @@ const cineLens=(focus=0,iris=.6,separation=0,sweep=0,amber=0,lockup=0)=>put('cin
  camera=(x,y,z,tx,ty,tz,fov=40)=>put('camera',x,y,z,tx,ty,tz,fov),
  sky=(color,ground='#d0bdd1',fill=1.7)=>put('sky',color,ground,fill),
  light=(x,y,z,color,power,kind='point')=>put('light',x,y,z,color,power,kind),
+ model=(id,clip=0,time=seconds,weights=[])=>put('model',id,clip,time,weights),
  actor=p=>put('actor',p),
  begin=(x=0,y=0,z=0,rx=0,ry=0,rz=0,scale=1)=>put('begin',x,y,z,rx,ry,rz,scale),
  end=()=>put('end'),
@@ -74,7 +92,7 @@ function inspect(ctx,prior){
 function geometryKey(ops){
  const data=[];
  for(const [op,...args] of ops){
-  if(op==='begin'||op==='end')data.push([op,...args]);
+  if(op==='begin'||op==='end'||op==='model')data.push([op,...args]);
   if(op==='shape')data.push([op,...args.slice(0,7),...args.slice(8,11)]);
   if(op==='mesh'||op==='lathe')data.push([op,args[0]]);
   if(op==='actor')data.push([op,Object.entries(args[0]).filter(([,v])=>typeof v==='number'||Array.isArray(v)).sort()]);
@@ -82,7 +100,7 @@ function geometryKey(ops){
  }
  return JSON.stringify(data);
 }
-async function compile({code,background,format,frames,fps,spatial=false,cues=[],speechMode,lighting,words=[],actionFrame,physical=false}){
+async function compile({code,background,identities=[],format,frames,fps,spatial=false,cues=[],speechMode,lighting,referenceLook,words=[],actionFrame,physical=false}){
  if(typeof code!=='string'||!code.trim()||code.length>24000||!/^#[0-9a-f]{6}$/i.test(background)||
  !Number.isInteger(frames)||frames<15||frames>36000||![30,60].includes(fps)||!['9x16','16x9'].includes(format))throw Error('Invalid animation input or code over 24000 characters');
  if(!Array.isArray(words)||words.length>12000||words.some(v=>!Number.isFinite(v)||v<0))throw Error('Invalid word times');
@@ -93,19 +111,44 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
  const [W,H]=format==='9x16'?[540,960]:[960,540];
  const w=W/(planned?2:3),h=H/(planned?2:3);
  const tile=createCanvas(w,h),ctx=tile.getContext('2d'),sheet=createCanvas(w*4,h*3),strip=sheet.getContext('2d');
- const track=[],scan=motionScan();
+ const track=[],scan=motionScan(),models=new Set();
  let cast=[];
+ const book=new Map(),seenCast=new Set();
+ for(const p of identities){
+  validateSpace([['camera',0,0,1,0,0,0,40],['actor',p]]);
+  dressCast([['actor',p]],book);
+ }
+ function actors(ops){
+  if(spatial)for(const id of dressCast(ops,book)){
+   seenCast.add(id);
+   if(seenCast.size>32)throw Error('Use up to 32 recurring identities per shot.');
+  }
+  return ops;
+ }
  const vm=Q.newContext();
  let deadline=Date.now()+500,render;
  vm.runtime.setMemoryLimit(16*1024*1024);
  vm.runtime.setMaxStackSize(384*1024);
  vm.runtime.setInterruptHandler(()=>Date.now()>deadline);
+ const audit=motionAudit({spatial,width:W,height:H,fps});
+ let markers=[];
  function evaluate(i,other=false){
   deadline=Date.now()+250;
   const frame=vm.newNumber(i);
   try{
    const value=vm.unwrapResult(vm.callFunction(render,vm.undefined,frame,other?vm.true:vm.false));
-   try{return vm.getString(value)}finally{value.dispose()}
+   try{
+    const raw=vm.getString(value);
+    markers=[];
+    if(raw.length>500000||!raw.includes('"@'))return raw;
+    const clean=[];
+    for(const op of JSON.parse(raw)){
+     if(op[0]==='@point'||op[0]==='@cut')markers.push([op[0].slice(1),...op.slice(1)]);
+     else clean.push(op);
+    }
+    if(markers.length>32)throw Error('Track at most 32 points per frame.');
+    return JSON.stringify(clean);
+   }finally{value.dispose()}
   }finally{frame.dispose()}
  }
  // Check the opposite layout from frame zero, including shots with delayed callouts.
@@ -117,10 +160,10 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
   const {labels,subjects}=readcheck(commands,width,height);
   checks.frames++;checks.labels=Math.max(checks.labels,labels);checks.subjects=Math.max(checks.subjects,subjects);
  }
- let hero;
+ let hero,lightSum=0,colorSum=0,pixels=0;
  let prior,changed=0,size=0,priorGeometry,geometryChanges=0;
  try{
-  const source='"use strict"; globalThis.Date=undefined; Math.random=undefined; (function(i,other){'+api+(spatial?api3d:'')+
+  const source='"use strict"; globalThis.Date=undefined; Math.random=undefined; (function(i,other){'+api+performanceAPI+(spatial?api3d:armAPI)+
    '\nconst W=other?'+H+':'+W+',H=other?'+W+':'+H+',t=i/'+(frames-1)+',seconds=i/'+fps+',duration='+frames+'/'+fps+';'+wordClock+motionTools+cameraTools+(spatial?library+explainerTools:'')+
    '\n(function(){\n'+code+'\n})();\n'+(lighting&&spatial?'if(!ops.some(row=>row[0]==="world"))ops.unshift(["world",'+JSON.stringify(lighting)+']);':'')+'return JSON.stringify(ops)})';
   render=vm.unwrapResult(vm.evalCode(source));
@@ -130,6 +173,12 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
    const result=evaluate(i);
    if(typeof result!=='string'||result.length>500000)throw Error('Drawing data too large');
    commands=(spatial?validateSpace:validateFrame)(JSON.parse(result));
+   actors(commands);
+   if(spatial)for(const row of commands)if(row[0]==='model'){
+    models.add(row[1]);if(models.size>4)throw Error('Use up to four imported models per shot');
+   }
+   audit.add(i,commands,markers);
+   if(!spatial&&commands.some(row=>row[0]==='label'))inspectLayout(commands,W,H);
    if(!spatial&&commands.some(row=>row[0]==='take'))throw Error('Image-backed takes are disabled. Draw the action with code.');
    if(spatial){
     if(!i)worldName=commands.find(row=>row[0]==='world')?.[1];
@@ -155,7 +204,7 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
     if(checkBoth){
      const alt=evaluate(i,true);
      if(typeof alt!=='string'||alt.length>500000)throw Error('Alternate frame too large.');
-     const alternate=validateSpace(JSON.parse(alt));
+     const alternate=validateSpace(actors(JSON.parse(alt)));
      const alternateWorld=alternate.find(row=>row[0]==='world')?.[1];
      if(alternateWorld!==worldName)throw Error('Keep the same lighting world for both aspects.');
      readcheck(alternate,H,W);checks.alternate++;
@@ -168,23 +217,31 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
   }
   // Reject persistent state that would change a shot when seeking.
   for(const i of [0,Math.floor(frames/2),frames-1]){
-   if(JSON.stringify(JSON.parse(evaluate(i)),(_,v)=>typeof v==='number'?Math.round(v*10000)/10000:v)!==track[i])throw Error('Use frame time only. Shared state changed an earlier frame.');
+   if(JSON.stringify(actors(JSON.parse(evaluate(i))),(_,v)=>typeof v==='number'?Math.round(v*10000)/10000:v)!==track[i])throw Error('Use frame time only. Shared state changed an earlier frame.');
   }
  }finally{render?.dispose();vm.dispose()}
  const analysis=scan.report(frames,fps,actionFrame);
+ analysis.audit=audit.result();
+ const broken=analysis.audit.issues.find(i=>i.blocking);
+ if(broken)throw Error('Frame '+broken.frame+' · '+broken.key+' · '+broken.detail);
  if(planned&&spatial){
   analysis.geometryChanges=geometryChanges;
   if(physical&&!geometryChanges&&!(speakers&&cues.length))throw Error('The planned physical action has no changing geometry or pose. Animate the subject through the event at frame '+actionFrame+' instead of moving only the camera, labels or lights.');
  }
- if(checkBoth)analysis.readcheck=checks;
+ if(checkBoth||checks.labels)analysis.readcheck=checks;
  const sampleFrames=analysis.samples.map(i=>[JSON.parse(track[i]),i/fps]);
+ // A short continuous review window catches problems between stills.
+ const focus=analysis.audit.issues[0]?.frame??actionFrame??analysis.largestChange;
+ const steps=planned?Math.min(frames,Math.round(fps*.8)):0;
+ const first=Math.max(0,Math.min(frames-steps,focus-Math.floor(steps/2)));
+ const loop=Array.from({length:steps},(_,j)=>[JSON.parse(track[first+j]),(first+j)/fps]);
  // Render the event and result at full logical resolution. Keep the regular
  // grid separate for the timeline and the three-frame crop in the editor.
  const details=planned?[analysis.samples.indexOf(actionFrame),sampleFrames.length-1]:[];
  const board=planned?createCanvas(w*4,h*5):null;
  const proof=board?.getContext('2d');
  if(planned)analysis.detailFrames=details.map(i=>analysis.samples[i]);
- const images=spatial?await (await import('./space-review.mjs')).reviewSpace(w,h,sampleFrames,background,cues,details):null;
+ const images=spatial?await (await import('./space-review.mjs')).reviewSpace(w,h,[...sampleFrames,...loop],background,cues,details):null;
  for(const [sample,[commands]] of sampleFrames.entries()){
    const detail=details.indexOf(sample);
    if(detail>=0){
@@ -195,14 +252,21 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
    }else if(images)ctx.drawImage(images[sample],0,0);
    else paintFrame(ctx,commands,W,H,background,{},createCanvas);
    const stats=inspect(ctx,prior);
+   if(referenceLook){
+    for(let j=0;j<stats.data.length;j+=68){
+     const r=stats.data[j],g=stats.data[j+1],b=stats.data[j+2];
+     lightSum+=(r+g+b)/3;colorSum+=Math.max(r,g,b)-Math.min(r,g,b);pixels++;
+    }
+   }
    if(stats.change>.005)changed++;
    prior=stats.data;
    if(planned?analysis.samples[sample]===actionFrame:sample===6)hero=tile.toBuffer('image/png');
    strip.drawImage(tile,sample%4*w,Math.floor(sample/4)*h);
  }
+ if(pixels)analysis.look={source:referenceLook,render:{light:Math.round(lightSum/pixels),color:Math.round(colorSum/pixels)}};
  if(changed<2)throw Error('Preview is static. Animate the subject visibly through the shot.');
  const bytes=gzipSync('['+track.join(',')+']',{level:3});
- const hash=createHash('sha256').update(bytes).update(format+background+(spatial?'space-v1'+JSON.stringify(cues):'')+(planned?'event-v2:'+actionFrame+':'+fps:'')).digest('hex');
+ const hash=createHash('sha256').update(bytes).update('cinema-v2'+JSON.stringify(analysis.audit.cutFrames)).update(format+background+(spatial?'space-v1'+JSON.stringify(cues):'')+(planned?'event-v2:'+actionFrame+':'+fps:'')).digest('hex');
  mkdirSync('public/motion',{recursive:true});
  writeFileSync('public/motion/'+hash+'.json.gz',bytes);
  writeFileSync('public/motion/'+hash+'.png',sheet.toBuffer('image/png'));
@@ -211,7 +275,31 @@ async function compile({code,background,format,frames,fps,spatial=false,cues=[],
   writeFileSync('public/motion/'+hash+'-review.png',board.toBuffer('image/png'));
  }
  writeFileSync('public/motion/'+hash+'-hero.png',hero);
- return {hash,frames,changed,analysis,...spatial?{spatial,speakers,cast}:{}};
+ if(steps){
+  const framesOut=[],pixels=continuity(w,h,analysis.audit.cutFrames);
+  let prev,maxChange=0,changeFrame=first,holds=0;
+  for(let j=0;j<steps;j++){
+   ctx.clearRect(0,0,w,h);
+   if(images)ctx.drawImage(images[sampleFrames.length+j],0,0);
+   else paintFrame(ctx,loop[j][0],W,H,background,{},createCanvas);
+   const data=ctx.getImageData(0,0,w,h).data;
+   pixels.push(data,first+j);
+   if(prev){
+    let d=0;
+    for(let k=0;k<data.length;k+=16)d+=Math.abs(data[k]-prev[k])+Math.abs(data[k+1]-prev[k+1])+Math.abs(data[k+2]-prev[k+2]);
+    if(d===0)holds++;
+    if(d>maxChange){maxChange=d;changeFrame=first+j}
+   }
+   prev=data;
+   framesOut.push(tile.toBuffer('image/png'));
+  }
+  const file='public/motion/'+hash+'-loop.mp4';
+  const video=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','png','-i','pipe:0',
+    '-an','-c:v','libx264','-threads','2','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',file],
+   {input:Buffer.concat(framesOut),timeout:15000,windowsHide:true});
+  analysis.window={glitches:pixels.issues,first,last:first+steps-1,changeFrame,holds,video:video.status===0};
+ }
+ return {hash,frames,changed,analysis,...models.size?{models:[...models]}:{},...spatial?{spatial,speakers,cast,identities:[...seenCast].map(id=>book.get(id))}:{}};
 }
 try{
  let input='';

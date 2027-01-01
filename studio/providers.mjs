@@ -6,6 +6,7 @@ import {promisify} from 'node:util';
 import {parseEnv} from 'node:util';
 import {randomUUID} from 'node:crypto';
 import Ajv from 'ajv';
+import {currentUsage,recordRequest,withUsage} from './agent-usage.mjs';
 
 const names={codex:'Codex',claude:'Claude Code',opencode:'OpenCode'};
 const configFile=()=>path.resolve('out/account/agent.json');
@@ -33,8 +34,9 @@ export function providerStatus(){
 function options(input){
  const id=input?.id,model=String(input?.model||'').trim();
  if(typeof id!=='string'||!Object.hasOwn(names,id)||!executable(id))throw Error('Install the selected CLI or configure its executable path.');
- if(model&&!/^[A-Za-z0-9][\w.:/@+-]{0,149}$/.test(model))throw Error('Enter a valid model ID.');
- return {id,model};
+ const utilityModel=String(input?.utilityModel||'').trim();
+ for(const value of [model,utilityModel])if(value&&!/^[A-Za-z0-9][\w.:/@+-]{0,149}$/.test(value))throw Error('Enter a valid model ID.');
+ return {id,model,...(utilityModel?{utilityModel}:{})};
 }
 export function selectProvider(input){
  if(providerBusy())throw Error('Wait for the active agent to finish.');
@@ -84,7 +86,9 @@ export function sessionResult(data,title){
  return JSON.stringify({type:'text',part:{text}});
 }
 export async function askAgent(schema,prompt,{image,children,config=selected(),progress=()=>{}}={}){
- const {id,model}=options(config),[program,...prefix]=executable(id);
+ const {id,model:primary,utilityModel}=options(config),[program,...prefix]=executable(id);
+ const model=currentUsage().light&&!image&&utilityModel?utilityModel:primary;
+ let output='',started=false,success=false;
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'paisa-agent-'));
  try{
   const run=invocation({id,model},schema,prompt,image,dir);
@@ -94,12 +98,12 @@ export async function askAgent(schema,prompt,{image,children,config=selected(),p
   const title='paisa-'+randomUUID();
   let sid;
   if(id==='opencode')run.args.push('--title',title,'--print-logs');
-  const output=await new Promise((resolve,reject)=>{
+  await new Promise((resolve,reject)=>{
    const child=spawn(program,[...prefix,...run.args],{cwd:dir,env,windowsHide:true,timeout:300000});
    active.add(child);children?.add(child);
-   let out='';
+   started=true;
    child.stdout.setEncoding('utf8');
-   child.stdout.on('data',v=>{if(out.length<12000000)out+=v;else child.kill()});
+   child.stdout.on('data',v=>{if(output.length<12000000)output+=v;else child.kill()});
    child.stderr.on('data',chunk=>{
     if(id==='opencode'&&!sid)sid=chunk.toString().match(/\bses_[A-Za-z0-9]{12,}\b/)?.[0];
    });
@@ -107,18 +111,20 @@ export async function askAgent(schema,prompt,{image,children,config=selected(),p
    child.stdin.end(run.input);
    const fail=()=>reject(Error(names[id]+' could not finish. Check CLI login, model, usage limits and version.'));
    child.on('error',fail);
-   child.on('close',code=>{active.delete(child);children?.delete(child);code===0?resolve(out):fail()});
+   child.on('close',code=>{active.delete(child);children?.delete(child);code===0?resolve():fail()});
   });
-  try{return decode(id,schema,output,dir)}
+  try{const value=decode(id,schema,output,dir);success=true;return value}
   catch(err){
    if(id!=='opencode'||!sid||!err.message.includes('no usable JSON'))throw err;
    // Some Windows builds exit before flushing the final JSON event.
    try{
     const {stdout}=await promisify(execFile)(program,[...prefix,'export',sid],{env,cwd:dir,windowsHide:true,timeout:20000,maxBuffer:12000000});
-    return decode(id,schema,sessionResult(JSON.parse(stdout),title),dir);
+    const value=decode(id,schema,sessionResult(JSON.parse(stdout),title),dir);
+    success=true;return value;
    }catch{throw err}
   }
  }finally{
+  if(started)recordRequest({id,model},output,success);
   for(const file of ['shape.json','answer.json'])fs.rmSync(path.join(dir,file),{force:true});
   try{fs.rmdirSync(dir)}catch{}
  }
@@ -126,7 +132,7 @@ export async function askAgent(schema,prompt,{image,children,config=selected(),p
 export async function testProvider(input){
  const config=options(input);
  const nonce=randomUUID().slice(0,8);
- const result=await askAgent({type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false},'Set code to '+nonce,{config});
+ const result=await withUsage({agent:'Connection test',light:input.testUtility===true},()=>askAgent({type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false},'Set code to '+nonce,{config}));
  if(result.code!==nonce)throw Error('The test response did not match.');
  return {ok:true,label:names[config.id]};
 }

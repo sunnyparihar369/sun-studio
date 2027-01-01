@@ -5,13 +5,15 @@ import {randomUUID} from 'node:crypto';
 import {apps} from './connected-apps.mjs';
 import {vault} from './vault.mjs';
 import {zernio} from './zernio.mjs';
-import {instagramAccounts,removeInstagram,metaStatus} from './instagram.mjs';
+import {instagramAccounts,instagramName,removeInstagram,metaStatus} from './instagram.mjs';
 import {OAuth2Client} from 'google-auth-library';
 import {check,read,save} from './research.mjs';
 
 const redirect='http://127.0.0.1:8765/oauth/youtube/callback';
 const session='out/account/youtube.json';
 let pending=null,notice='';
+// Only display metadata is cached. Never change the ID selected for delivery.
+const labels=new Map(),refreshing=new Map();
 function clients(){
  const files=['youtube-client.json'];
  try{
@@ -36,15 +38,23 @@ export function youtubeRecords(saved=read(session)){
  return saved?.accounts||(saved?.channel?[saved]:[]);
 }
 export function account(){
- const channels=youtubeRecords().map(({channel})=>({...channel,platform:'youtube',key:'youtube:'+channel.id}));
+ const channels=youtubeRecords().map(({channel})=>{
+  const fresh=labels.get(channel.id);
+  return {...channel,...fresh?.channel,stale:!!fresh?.stale,platform:'youtube',key:'youtube:'+channel.id};
+ });
  const {destinations,...quick}=zernio.status();
- return {channel:channels[0],destinations:[...channels,...instagramAccounts(),...destinations],zernio:quick,clients:clients().map(({id,label})=>({id,label})),waiting:!!pending,notice,meta:metaStatus()};
+ const rest=[...instagramAccounts(),...destinations].map(d=>{
+  const fresh=labels.get(d.key);
+  return {...d,...fresh?.channel,stale:!!fresh?.stale};
+ });
+ return {channel:channels[0],destinations:[...channels,...rest],zernio:quick,clients:clients().map(({id,label})=>({id,label})),waiting:!!pending,notice,meta:metaStatus()};
 }
 export function disconnect(key){
  const target=account().destinations.find(c=>c.key===key);
  check(target,'Select a connected account.');
  check(target.provider!=='zernio','Remove the Zernio connection from Quick Connect.');
  if(target.platform==='instagram')return removeInstagram(target.id);
+ labels.delete(target.id);
  save(session,{accounts:youtubeRecords().filter(c=>c.channel.id!==target.id)});
  notice='';
 }
@@ -60,8 +70,34 @@ export async function tokenFor(channelId){
  let token;
  try{auth.setCredentials({refresh_token:vault(saved.token,true)});token=(await auth.getAccessToken()).token}
  catch{throw Error('Google sign-in expired. Reconnect your channel.')}
- check((await mine(token)).id===channelId,'Channel changed. Reconnect.');
+ const channel=await mine(token);
+ check(channel.id===channelId,'Channel changed. Reconnect.');
+ labels.set(channelId,{channel,until:Date.now()+15*60000});
  return token;
+}
+export async function refreshChannels(records,lookup=tokenFor){
+ let quick;
+ const entries=(records||youtubeRecords()).map(({channel:{id}})=>[id,()=>lookup(id)]);
+ if(!records){
+  for(const d of instagramAccounts())entries.push([d.key,()=>instagramName(d.id)]);
+  for(const d of zernio.status().destinations)entries.push([d.key,async()=>{
+   const fresh=(await (quick??=zernio.names())).find(x=>x.key===d.key);
+   check(fresh,'Refresh Zernio channels.');
+   return fresh;
+  }]);
+ }
+ await Promise.all(entries.map(async([id,load])=>{
+  if(labels.get(id)?.until>Date.now())return;
+  if(!refreshing.has(id)){
+   const request=Promise.resolve().then(load).then(fresh=>{
+    if(fresh?.name)labels.set(id,{channel:{name:fresh.name,handle:fresh.handle},until:Date.now()+15*60000});
+   }).catch(()=>{
+    labels.set(id,{channel:labels.get(id)?.channel,stale:true,until:Date.now()+60000});
+   }).finally(()=>refreshing.delete(id));
+   refreshing.set(id,request);
+  }
+  await refreshing.get(id);
+ }));
 }
 export async function connect(id){
  check(!pending,'Finish sign-in in the open browser tab.');
@@ -79,6 +115,7 @@ export async function connect(id){
    const {tokens}=await auth.getToken({code:q.get('code'),codeVerifier});
    check(tokens.refresh_token,'Missing offline access. Reconnect the account.');
    const channel=await mine(tokens.access_token);
+   labels.delete(channel.id);
    check(pending===server,'Sign-in expired');
    const accounts=youtubeRecords().filter(c=>c.channel.id!==channel.id);
    accounts.push({client:id,channel,token:vault(tokens.refresh_token)});

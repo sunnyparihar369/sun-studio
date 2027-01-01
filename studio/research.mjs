@@ -315,8 +315,9 @@ export function startScan(){
  save('out/research/last.json',{time:Date.now()});
  scan().catch(()=>{});
 }
-export function schedule(){
+export function schedule(paused=()=>false){
  const due=()=>{
+  if(paused())return;
   const {auto}=settings(),now=Date.now(),last=read('out/research/last.json',{}).time||0;
   if(auto&&!work&&env().YOUTUBE_API_KEY&&now-last>=day)startScan();
  };

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {ShotReview} from './ShotReview';
+import {directionIssue,directionLimit} from './art-direction.mjs';
 import {Check,ChevronRight,LoaderCircle,Play,Radar,Sparkles,X,ShieldCheck} from 'lucide-react';
 import './mode.css';
 import {Destinations,InstagramConsent} from './targets';
@@ -111,14 +112,15 @@ export function Review({job,submit,close,liveButton,chatOpen,draftRef}){
   <p>{job.episode.scenes[r.index].narration}</p>
   {r.image&&<img alt="Rejected frames" src={r.image} style={{width:'100%'}}/>}
   <p className="error">{r.reason}</p>
-  <label>Animation direction<textarea maxLength={1800} value={edits.direction??'Fix the flagged issue and keep the rest of the scene consistent.'} onChange={ev=>set({...edits,direction:ev.target.value})}/></label>
-  <p>Earlier shots are saved. Retrying uses additional AI calls.</p>
+  <label>Animation direction · optional<textarea maxLength={1800} value={edits.direction??''} placeholder="Keep the current direction" onChange={ev=>set({...edits,direction:ev.target.value})}/></label>
+  <p>Earlier shots are saved. Leave this blank to reuse matching plans and drafts when available. Retrying can use additional AI credits.</p>
   {err&&<p className="error">{err}</p>}
-  <button className="primary" disabled={saving||edits.direction?.trim()===''} onClick={async()=>{
-   try{wait(true);await submit({id:job.id,token:r.token,edits:{direction:edits.direction??'Fix the flagged issue and keep the rest of the scene consistent.'}})}
+  <button className="primary" disabled={saving} onClick={async()=>{
+   try{wait(true);await submit({id:job.id,token:r.token,edits:{direction:edits.direction?.trim()||''}})}
    catch(e){warn(e.message);wait(false)}
   }}>Retry shot {r.index+1}</button>
  </div></div>;
+ const issue=script&&r.direction?directionIssue(edits.direction):'';
  function update(k,i,v){set(o=>({...o,[k]:o[k].map((x,j)=>i===j?{...x,...v}:x)}))}
  function line(i,key,label){
   return <label>{label}<textarea value={edits.lines[i][key]} onChange={ev=>update('lines',i,{[key]:ev.target.value})}/></label>
@@ -143,7 +145,8 @@ export function Review({job,submit,close,liveButton,chatOpen,draftRef}){
  {script?<><label>Working title<input value={edits.title} maxLength={100} onChange={ev=>set({...edits,title:ev.target.value})}/></label>
  {r.alternatives?.length>0&&<><h3>Choose an opening</h3><p>yt-script · Scores use English patterns and may underrate Hinglish. They do not predict retention.</p>
  {[r.lines[0],...r.alternatives].map((v,i)=><button className={'choice '+(v.caption===edits.lines[0].caption?'chosen':'')} key={i} onClick={()=>update('lines',0,v)}>{v.caption===edits.lines[0].caption?<Check/>:<ChevronRight/>}{v.caption}<small style={{marginLeft:'auto'}}>{r.scores?.find(x=>x.hook===v.caption.trim().replace(/\s+/g,' '))?.verdict??'Unscored'}</small></button>)}</>}
- {r.direction&&<label>Visual direction<textarea style={{minHeight:110}} value={edits.direction} onChange={ev=>set({...edits,direction:ev.target.value})}/></label>}
+ {r.direction&&<label>Visual direction<textarea aria-label="Visual direction" aria-invalid={!!issue} style={{minHeight:110}} value={edits.direction} onChange={ev=>set({...edits,direction:ev.target.value})}/>
+ <small>{edits.direction.trim().length} / {directionLimit} characters</small></label>}
  {r.voice&&<p className="notice">The selected voice reads the spoken text. Keep it in sync with any edits to your captions.</p>}</>:null}
  {!script&&job.episode.scenes.every(s=>s.film)?<Storyboard job={job} edits={edits} update={update} saving={saving} rewrite={approve}/>:job.episode.scenes.map((s,i)=><article key={i}>
  <b>{String(i+1).padStart(2,'0')} · {s.chapter}</b>
@@ -152,6 +155,6 @@ export function Review({job,submit,close,liveButton,chatOpen,draftRef}){
  <p>{s.narration}</p></>}
  </article>)}
  {err&&<p className="error">{err}</p>}
- <div className="footer"><button onClick={close}>Stay paused</button><button className="primary" disabled={saving} onClick={()=>approve()}><Check/>{script?r.voice&&job.episode.story?'Approve script & generate speech':'Approve script & direction':r.voice&&!job.episode.story?'Approve & generate speech':'Approve storyboard'}</button></div>
+ <div className="footer">{issue&&<span className="error" role="alert">{issue}</span>}<button onClick={close}>Stay paused</button><button className="primary" disabled={saving||!!issue} onClick={()=>approve()}><Check/>{script?r.voice&&job.episode.story?'Approve script & generate speech':'Approve script & direction':r.voice&&!job.episode.story?'Approve & generate speech':'Approve storyboard'}</button></div>
  </div></div>
 }

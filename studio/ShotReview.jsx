@@ -34,6 +34,20 @@ export function ShotReview({motion,showSheet=false}){
     <p>{inspection.craft}</p>
    </details>}
   </section>}
+  {analysis?.window&&<details open={!!analysis.audit?.issues.length}>
+   <summary>Motion replay · frames {analysis.window.first}–{analysis.window.last}</summary>
+   {analysis.window.video?<video src={'/motion/'+motion.hash+'-loop.mp4'} muted controls playsInline loop preload="metadata"
+    aria-label="Action preview" style={{display:'block',width:'100%',maxHeight:320,marginTop:8,borderRadius:6}}/>:<p>Replay unavailable. Check FFmpeg or use the timeline.</p>}
+   <small>Largest change at frame {analysis.window.changeFrame} · {analysis.window.holds} repeated frames</small>
+   {analysis.window.glitches?.map(g=><small key={g.frame}>Check possible {g.kind.toLowerCase()} at frame {g.frame} · {g.percent}% of the picture</small>)}
+  </details>}
+  {analysis?.look&&<p>Reference → sampled shot · Brightness {analysis.look.source.light} → {analysis.look.render.light} · Color spread {analysis.look.source.color} → {analysis.look.render.color} (0–255)</p>}
+  {analysis?.audit&&<details open={analysis.audit.issues.length>0}>
+   <summary>Motion checks · {analysis.audit.frames} frames · {analysis.audit.issues.length} notes</summary>
+   <p>{analysis.audit.observations} tracked positions · {analysis.audit.contacts} contact samples · {analysis.audit.cuts} declared cuts</p>
+   {!analysis.audit.observations&&<p>This shot has no tracked points. Check the motion in playback.</p>}
+   {analysis.audit.issues.map(x=><p key={x.kind+x.key}>Frame {x.frame} · {x.key} · {x.detail}</p>)}
+  </details>}
   <p>{motion.review}</p>
   {showSheet&&<img alt="Chronological motion samples" src={analysis?.detailFrames?'/motion/'+motion.hash+'-review.png':image} style={{width:'100%'}}/>}
  </>;

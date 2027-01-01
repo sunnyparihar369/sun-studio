@@ -9,7 +9,9 @@ import {assertSchedule,refreshZernio,sendZernio,zernio} from './zernio.mjs';
 import {providerStatus} from './providers.mjs';
 import {beginMeta,connectMetaToken,instagramToken,reel,checkCaption} from './instagram.mjs';
 import {chooseDestinations,receiptPath,receipts,deliverAll} from './destinations.mjs';
-import {account,connect,disconnect,tokenFor} from './channel.mjs';
+import {account,connect,disconnect,tokenFor,refreshChannels as refreshNames} from './channel.mjs';
+import {publishingFormat,customThumbnail} from './publish-format.mjs';
+import {mediaInfo,portraitFrame,selectedFrame} from './publish-media.mjs';
 import {check,read,save,think,str,object,startScan,startPitches,report,configure,updateChannel,refreshChannels} from './research.mjs';
 
 const dir='out/desk/';
@@ -36,21 +38,30 @@ export function chapters(e){
  if(t/e.fps-times.at(-1).from<10)times.pop();
  return times.length>=3?'\n\n'+times.map(s=>stamp(s.from)+' '+s.label).join('\n'):'';
 }
-export function base(e){
- const terms=['business explained','Hindi finance','business case study',e.title];
+export function base(e,media=publishingFormat(e)){
+ const terms=[e.title,...media.short?['Shorts']:[]];
  return {title:e.title.slice(0,98),options:[],headline:e.title.split(/\s+/).slice(0,5).join(' ').slice(0,48),
- description:[e.scenes[0].narration,e.disclaimer].filter(Boolean).join('\n\n')+chapters(e),
+ description:[e.scenes[0].narration,e.disclaimer].filter(Boolean).join('\n\n')+(media.short?'':chapters(e)),
  tags:terms.join(', '),privacy:'private',category:'27',language:'hi',kids:'',synthetic:'',when:'',scene:0};
 }
 export function queryChecks(title,description,queries){
  const visible=line(title+' '+description.split(/\r?\n/).slice(0,2).join(' ')).toLowerCase();
  return queries.map(q=>({query:q,matched:visible.includes(line(q).toLowerCase())}));
 }
-export async function seo(e,decide=think){
- const material=timeline(e),starts=await boundaries(e);
+export async function reelDraft(e,decide=think){
+ const answer=await decide(object({caption:str}),guide('seo')+'Draft a concise Instagram Reel caption in the language of the video. Lead with the hook, use the spoken payoff, and preserve explicit assumptions. No chapters, links, timestamps, unsupported claims or YouTube references. Under 850 characters. At most three relevant hashtags. '+JSON.stringify({title:e.title,story:e.story,shots:timeline(e)}));
+ const caption=answer.caption.trim();
+ checkCaption(caption);
+ return caption;
+}
+export async function seo(e,decide=think,media=publishingFormat(e)){
+ const material=timeline(e),starts=media.short?[]:await boundaries(e);
+ const instructions=media.short?
+  'Package a YouTube Short. Lead each title with the hook. Aim for fewer than 55 characters. Write one or two concise sentences under 300 characters. No chapter markers or timestamps. Use the language of the video. The cover is a video frame, so each title must stand alone. ':
+  'Package a long-form YouTube video. Use searchable titles under 72 characters and a description under 1000 characters with the main query and promise in the first two lines. Write one 3–5 word chapter label per supplied start in order, none if empty. Use the language of the video. ';
  const list=n=>({type:'array',items:str,minItems:n,maxItems:n});
  const r=await decide(object({titles:list(10),description:str,tags:{type:'array',items:str},headline:str,queries:list(3),labels:list(starts.length)}),
- guide('package','seo','chapters')+'Draft ten distinct accurate titles under 72 characters, three short plausible search queries, a natural Roman Hinglish description under 1000 characters with the main search phrase and promise in the first two lines, 6–10 specific tags and one complementary thumbnail headline of at most three words under 36 characters. Write one 3–5 word chapter label per supplied start in order, none if empty. No timestamps in copy, no URLs, unsupported claims or invented keywords. Keep hypothetical numbers explicit. Only promise the answer actually spoken. Preserve hypothetical framing even in thumbnails. Use only this episode '+JSON.stringify({title:e.title,story:e.story,material,starts,disclaimer:e.disclaimer}));
+ guide('package','seo',media.short?'shorts':'chapters')+instructions+'Draft ten distinct accurate titles, three short plausible search queries, a description, 6–10 specific tags and a complementary cover headline of at most three words under 36 characters. No timestamps in copy, no URLs, unsupported claims or invented keywords. Keep hypothetical numbers explicit. Only promise the answer actually spoken. Preserve hypothetical framing even in thumbnails. Use only this episode '+JSON.stringify({title:e.title,story:e.story,material,starts,disclaimer:e.disclaimer}));
  const candidates=[...new Set(r.titles.map(line))].filter(t=>t&&t.length<=100&&!/[<>]/.test(t));
  const headline=line(r.headline).split(' ').slice(0,3).join(' ').slice(0,48);
  const scores=await titles(candidates,headline);
@@ -59,26 +70,36 @@ export async function seo(e,decide=think){
  const block=starts.map((s,i)=>stamp(s)+' '+line(r.labels[i])).join('\n');
  const description=[r.description,e.disclaimer?.split(' — replace with')[0],block].filter(Boolean).join('\n\n');
  return {options,title:options[0],description,tags:[...new Set(r.tags)].slice(0,10).join(', '),headline,
-  analysis:{skills:['yt-package','yt-seo','yt-chapters'],scores,headline,queries:r.queries,chapters:starts.length,
+  analysis:{skills:['yt-package','yt-seo',media.short?'yt-shorts':'yt-chapters'],format:media.youtube,scores,headline,queries:r.queries,chapters:starts.length,
     checks:queryChecks(options[0],description,r.queries)}};
 }
 async function thumbnail(id,d){
- const {root,e,meta}=info(id),s=e.scenes[d.scene],art=s?.art;
+ const project=info(id),{root,e,meta,file,ready}=project,s=e.scenes[d.scene],art=s?.art;
+ const media=mediaInfo(project);
  check(s&&typeof d.headline==='string'&&d.headline.trim()&&d.headline.length<=48,'Choose a scene and a short headline.');
  const jpg=root+'cover.jpg';
+ d.coverLayout=media.vertical?'portrait':'landscape';
+ if(media.vertical&&ready){
+  d.coverFrame=selectedFrame(e,d,media);
+  const bytes=await portraitFrame(file,media,d.coverFrame);
+  fs.writeFileSync(jpg,bytes);
+  return hash(bytes);
+ }
+ delete d.coverFrame;
  const still=path.join('out',id,meta.format,'qa_frames',String(d.scene+1).padStart(2,'0')+'-'+s.id+'.png');
  const motionStill=/^[a-f0-9]{64}$/.test(s.motionCode?.hash)?'public/motion/'+s.motionCode.hash+'-hero.png':null;
  const image=motionStill&&fs.existsSync(motionStill)?'data:image/png;base64,'+fs.readFileSync(motionStill).toString('base64'):art?.image?.startsWith('data:image/svg+xml;base64,')?art.image:fs.existsSync(still)?'data:image/png;base64,'+fs.readFileSync(still).toString('base64'):e.scenes[0].art?.image;
 
  const browser=await chromium.launch({headless:true,executablePath:browserPath()});
  try{
-  const p=await browser.newPage({viewport:{width:1280,height:720}});
+  const p=await browser.newPage({viewport:media.vertical?{width:1080,height:1920}:{width:1280,height:720}});
   await p.route('**/*',r=>r.request().url().startsWith('data:')?r.continue():r.abort());
   const font=fs.readFileSync('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2').toString('base64');
   await p.setContent(`<style>@font-face{font-family:Cover;src:url(data:font/woff2;base64,${font})}body{margin:0;background:#111b2b;color:white;overflow:hidden;font-family:Cover,sans-serif}
   img{position:absolute;right:24px;top:44px;width:610px;height:632px;object-fit:contain}
   main{position:absolute;left:59px;top:50%;transform:translateY(-50%);width:590px;letter-spacing:-.06em;font-weight:800;line-height:1.06;overflow-wrap:anywhere}
   span{color:#ffb254;display:block}</style><img hidden><main></main>`);
+  if(media.vertical)await p.addStyleTag({content:'img{inset:0;width:100%;height:100%;object-fit:contain}main{top:22%;left:6%;width:88%!important;text-align:center;text-shadow:0 3px 24px #000}'});
   await p.evaluate(async({headline,image})=>{
     const el=document.querySelector('main'),img=document.querySelector('img');
     if(image){img.src=image;await img.decode();img.hidden=false}else el.style.width='1150px';
@@ -151,13 +172,14 @@ export async function transfer({file,commit,record,token,data,progress,request=r
  }finally{fs.closeSync(fd)}
 }
 const status=id=>{
- const {root,ready,e}=info(id),draft=read(root+'package.json',base(e));
+ const project=info(id),{root,ready,e}=project,media=mediaInfo(project),draft=read(root+'package.json',base(e,media));
  const deliveries=receipts(root,account().destinations);
  const started=deliveries.some(r=>r.platform==='youtube'&&!r.complete);
- return {draft,ready,deliveries,started,...tasks.get(id)};
+ return {draft,ready,media,deliveries,started,...tasks.get(id)};
 };
 async function publish(id,body,progress,guard=()=>{},automatic=false){
- const {root,file,ready,meta,e}=info(id),d=read(root+'package.json');
+ const project=info(id),{root,file,ready,meta,e}=project,d=read(root+'package.json');
+ const media=mediaInfo(project);
  check(!meta.critic?.blocked||(!automatic&&body.acknowledgeCritic===true),'Review the Video Critic warnings before publishing.');
  check(ready&&(automatic||body.confirm===true),'Prepare and review the finished MP4 first.');
  const reelWhen=body.reelWhen?assertSchedule(body.reelWhen):undefined;
@@ -168,8 +190,11 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
  let cover,data;
  if(pending.some(t=>t.platform==='youtube')){
   check(d?.revision&&d.revision===body.revision,'Save and review the YouTube package first.');
-  data=payload(d);cover=fs.readFileSync(root+'cover.jpg');
-  check(hash(cover)===d.cover,'The thumbnail changed. Prepare it again.');
+  data=payload(d);
+  if(customThumbnail(media,d)){
+   cover=fs.readFileSync(root+'cover.jpg');
+   check(hash(cover)===d.cover,'The thumbnail changed. Prepare it again.');
+  }
  }
  if(pending.some(t=>t.platform==='instagram'))checkCaption(body.caption);
  return deliverAll(pending,async dest=>{
@@ -195,7 +220,7 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
   }
   if(dest.provider==='zernio'){
    const auth=await zernio.authorize(dest);
-   return sendZernio({dest,file,cover:platform==='youtube'&&!d.skipCover?root+'cover.jpg':undefined,
+   return sendZernio({dest,file,cover:platform==='youtube'&&cover?root+'cover.jpg':undefined,
     data,scheduledFor:platform==='instagram'?reelWhen:data.status.publishAt,
     record,commit,progress:note,guard:verify,auth});
   }
@@ -206,7 +231,7 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
    const token=await tokenFor(channelId);
    const request=(...args)=>{verify();return requestYT(...args)};
    await transfer({file,commit,record,token,data,progress:note,request});
-   if(!record.cover&&!d.skipCover){
+   if(!record.cover&&cover){
     note('Setting thumbnail on private upload');
     await request(upload+'thumbnails/set?uploadType=media&videoId='+record.video,token,'POST',cover,{'Content-Type':'image/jpeg'});
     record.cover=true;commit();
@@ -223,12 +248,12 @@ async function publish(id,body,progress,guard=()=>{},automatic=false){
  },guard);
 }
 export async function publishAutomatic(id,settings,notify,guard,beforeUpload=async()=>true){
- const {root,e,ready}=info(id);
+ const project=info(id),{root,e,ready}=project,media=mediaInfo(project);
  check(ready&&!status(id).started&&!tasks.get(id)?.working,'A new completed MP4 is required.');
  const progress=note=>{guard();notify(note);tasks.set(id,{working:note})};
  try{
-  progress('yt-package · yt-seo · yt-chapters · scoring ten titles and preparing metadata');
-  const copy=await seo(e);
+  progress(media.youtube+' · scoring ten titles and preparing metadata');
+  const copy=await seo(e,think,media);
   progress('Selecting a title and thumbnail scene');
   const shots=e.scenes.map(({narration,speechText,art})=>({narration,speechText,title:art?.title,focus:art?.focus}));
   const choice=await think(object({titleIndex:{type:'integer',minimum:0,maximum:copy.options.length-1},
@@ -244,11 +269,11 @@ export async function publishAutomatic(id,settings,notify,guard,beforeUpload=asy
    const answer=await think(object({caption:str}),guide('seo')+'Write an Instagram Reel caption in the language of this video. Use the spoken payoff, preserve explicit assumptions, no unsupported claims, links, chapters or YouTube references. Under 850 characters. At most three hashtags. '+JSON.stringify({shots,story:e.story,title:copy.options[choice.titleIndex]}));
    caption=answer.caption.trim();checkCaption(caption);
   }
-  const d={...base(e),...copy,title:copy.options[choice.titleIndex],scene:choice.scene,kids,synthetic,privacy};
+  const d={...base(e,media),...copy,title:copy.options[choice.titleIndex],scene:choice.scene,kids,synthetic,privacy};
   d.analysis.checks=queryChecks(d.title,d.description,d.analysis.queries);
   if(hasYT){
   payload(d);
-  progress('Drawing thumbnail · '+d.title);
+  progress((media.vertical?'Extracting portrait cover · ':'Drawing thumbnail · ')+d.title);
   d.cover=await thumbnail(id,d);
   }
   d.revision=hash(JSON.stringify(d));
@@ -261,7 +286,7 @@ export async function publishAutomatic(id,settings,notify,guard,beforeUpload=asy
 }
 async function action(id,op,b){
  const progress=note=>tasks.set(id,{working:note});
- progress(op==='publish'?'Checking channel':op==='save'?'yt-package · checking your title':'yt-package · yt-seo · yt-chapters · scoring titles and preparing metadata');
+ progress(op==='publish'?'Checking channel':op==='save'?'Checking your title':'Scoring titles and preparing metadata');
  try{
   const {root,e}=info(id),current=status(id);
   if(op==='publish'){
@@ -271,7 +296,7 @@ async function action(id,op,b){
   }
   else{
    check(!current.started,'Upload started. Resume the existing upload.');
-   const d=op==='save'?b.draft:{...current.draft,...await seo(e)};
+   const d=op==='save'?b.draft:{...current.draft,...await seo(e,think,current.media)};
    if(op==='save'){
     const previous=current.draft.analysis;
     const queries=previous?.queries||[];
@@ -279,7 +304,7 @@ async function action(id,op,b){
     d.analysis={...previous,skills:previous?.skills||['yt-package'],scores:await titles(candidates,d.headline),headline:d.headline,
      checks:queryChecks(d.title,d.description,queries)};
    }
-   progress('Drawing a 1280 × 720 thumbnail');
+   progress(current.media.vertical?'Creating a 1080 × 1920 cover':'Drawing a 1280 × 720 thumbnail');
    check(Number.isInteger(d.scene)&&d.scene>=0&&d.scene<e.scenes.length,'Select a frame.');
    d.cover=await thumbnail(id,d);
    d.revision=hash(JSON.stringify({...d,revision:undefined}));
@@ -321,8 +346,17 @@ export async function handle(op,b){
  if(op==='connect-meta')return beginMeta();
  if(op==='import-meta'){await connectMetaToken(b.token);return account()}
  if(op==='disconnect'){disconnect(b.key);return account()}
- if(op==='account')return account();
+ if(op==='account'){
+  if(b.refreshNames===true)await Promise.race([refreshNames(),new Promise(resolve=>setTimeout(resolve,4000).unref())]);
+  return account();
+ }
  const id=b.id;folder(id);
+ if(op==='reel-caption'){
+  check(!tasks.get(id)?.working,'Wait for Publisher to finish.');
+  tasks.set(id,{working:'Drafting a Reel caption'});
+  try{return {caption:await reelDraft(info(id).e)}}
+  finally{tasks.delete(id)}
+ }
  if(op==='zernio-check'){
   const dest=account().destinations.find(t=>t.key===b.key&&t.provider==='zernio');
   check(dest,'Reconnect this channel first.');

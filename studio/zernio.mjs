@@ -88,13 +88,17 @@ function channel(a){
     key:a.platform+':zernio:'+a.id+':'+a.platformUserId,name,handle};
 }
 
-export async function discoverZernio(call){
+async function connectedZernio(call){
   const list=await call('/accounts?status=connected&includeSandbox=false&includeOverLimit=true&limit=100');
   check(Array.isArray(list.data)&&list.pagination?.hasMore===false,'Cannot verify all Zernio channels. Check your workspace.');
   const enabled=list.data.filter(a=>a.status==='connected'&&a.isEnabled===true);
   const destinations=enabled.filter(a=>['youtube','instagram'].includes(a.platform)&&
     a.isActive===true&&a.needsReconnection===false&&a.platformStatus==='active').map(channel);
   check(new Set(destinations.map(d=>d.key)).size===destinations.length,'Zernio returned duplicate channels.');
+  return {enabled,destinations};
+}
+export async function discoverZernio(call){
+  const {enabled,destinations}=await connectedZernio(call);
   // Only the account list is needed for import. Never store provider errors or
   // billing details in a channel snapshot. Every write requires fresh checks.
   const readDetails=async path=>{try{return await call(path)}catch{return null}};
@@ -161,7 +165,13 @@ export function zernioStore({file='out/account/zernio.json',protect=vault,reques
     await verify();
     return {call,verify};
   }
-  return {status,sync,disconnect,authorize,readPost};
+  async function names(){
+    const saved=read(file);
+    if(!saved)return [];
+    const {destinations}=await connectedZernio(zernioApi(protect(saved.secret,true),request));
+    return destinations;
+  }
+  return {status,sync,disconnect,authorize,readPost,names};
 }
 export const zernio=zernioStore();
 

@@ -2,6 +2,7 @@
 // Takes are selected from a fixed catalogue. User programs cannot supply a path.
 import {library,paint as renderTake} from './cinema/library.mjs';
 import {drawStudy} from './cinema/light.mjs';
+import {drawLabels} from './explainer.mjs';
 import {drawChase} from './cinema/nine.mjs';
 export function takeAssets(track){
  const names=new Set();
@@ -13,12 +14,31 @@ export function takeAssets(track){
 const arities={chase:2,study:3,take:2,rect:6,oval:5,line:6,curve:10,poly:2,gradient:6,push:6,pop:0};
 const paint=/^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i;
 const finite=x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=50000;
+function labelContrast(ink,bg){
+ const light=color=>{
+  const hex=color.length===4?color.slice(1).replace(/./g,'$&$&'):color.slice(1);
+  return [.2126,.7152,.0722].reduce((total,k,i)=>{
+   const c=parseInt(hex.slice(2*i,2*i+2),16)/255;
+   return total+k*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+  },.05);
+ };
+ const ratio=light(ink)/light(bg);
+ return Math.max(ratio,1/ratio);
+}
 export function validateFrame(commands){
  if(!Array.isArray(commands)||commands.length<1||commands.length>3200)throw Error('Expected 1–3200 drawing operations per frame');
- let depth=0,points=0;
+ let depth=0,points=0,labels=0;
  for(const command of commands){
   if(!Array.isArray(command))throw Error('Invalid drawing command');
   const [op,...a]=command;
+  if(op==='label'){
+   const [text,x,y,size,ink,bg]=a;
+   if(++labels>6||a.length!==6||typeof text!=='string'||!text.trim()||text.length>60||/[\x00-\x1f]/.test(text)||
+      ![x,y,size].every(finite)||x<0||x>1||y<0||y>1||size<15||size>60||
+      ![ink,bg].every(c=>typeof c==='string'&&/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(c))||labelContrast(ink,bg)<3)
+    throw Error('Use at most 6 short labels, normalized x/y, size 15–60 and contrasting hex colors.');
+   continue;
+  }
   if(typeof op!=='string'||!Object.hasOwn(arities,op)||arities[op]!==a.length)throw Error('Unknown drawing command or argument count');
   if(op==='chase'){
    if(command!==commands[0]||!Number.isInteger(a[0])||a[0]<1||a[0]>9||
@@ -60,8 +80,10 @@ export function paintFrame(ctx,commands,w,h,bg,images,surface){
  ctx.setTransform(ctx.canvas.width/w,0,0,ctx.canvas.height/h,0,0);
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  ctx.lineJoin='round';ctx.lineCap='round';
+ let hasLabels=false;
  for(const [op,a,b,c,d,e,f,g,h2,i,j] of commands){
   switch(op){
+   case 'label':hasLabels=true;break;
    case 'study':drawStudy(ctx,w,h,a,b,c);break;
    case 'chase':drawChase(ctx,w,h,a,b,surface);break;
    case 'take':
@@ -81,5 +103,6 @@ export function paintFrame(ctx,commands,w,h,bg,images,surface){
    }
   }
  }
+ if(hasLabels)drawLabels(ctx,commands,w,h);
  ctx.restore();
 }

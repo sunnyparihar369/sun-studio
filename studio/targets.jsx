@@ -11,7 +11,7 @@ export function Destinations({accounts,receipts=[],keys,change,disabled,checkSta
   return <div key={d.key} className={'targetRow'+(selected?' selected':'')}>
    <label className="line"><input type="checkbox" checked={selected} disabled={d.readOnly||!!r?.complete||!!r?.canCheck}
     onChange={ev=>change(ev.target.checked?[...keys,d.key]:keys.filter(k=>k!==d.key))}/>
-    {ig?<Send/>:<SquarePlay/>}<span><strong>{d.name}</strong><small>{ig?'Instagram · Reel':'YouTube'} · {d.provider==='zernio'?'Zernio':'Direct'} · {d.handle||d.id}{d.readOnly?' · Read-only':''}</small></span>
+    {ig?<Send/>:<SquarePlay/>}<span><strong>{d.name}</strong><small>{ig?'Instagram · Reel':'YouTube'} · {d.provider==='zernio'?'Zernio':'Direct'} · {d.handle||d.id}{d.readOnly?' · Read-only':''}{d.stale?' · Saved name, refresh failed':''}</small></span>
    </label>
    {r&&<small>{r.failed?'Review in Zernio':r.complete?r.scheduledFor?'Scheduled · '+new Date(r.scheduledFor).toLocaleString():'Delivered':r.canCheck?'Processing':r.uncertain?'Unconfirmed':'Resume'}
     {r.canCheck&&checkStatus&&<button className="receiptCheck" type="button" onClick={()=>checkStatus(d.key)}>Check status</button>}

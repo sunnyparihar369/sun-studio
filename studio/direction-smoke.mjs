@@ -104,7 +104,8 @@ const js=await build({stdin:{resolveDir:process.cwd(),loader:'jsx',contents:`
  import React from 'react';
  import {createRoot} from 'react-dom/client';
  import {ShotReview} from './studio/ShotReview.jsx';
- createRoot(document.querySelector('main')).render(<ShotReview motion={window.motion} showSheet/>);`},
+ import {MotionQuality} from './studio/settings.jsx';
+ createRoot(document.querySelector('main')).render(<><MotionQuality onChange={v=>window.selected=v}/><ShotReview motion={window.motion} showSheet/></>);`},
  bundle:true,format:'iife',write:false});
 const b=await chromium.launch({headless:true,executablePath:browser()});
 try{
@@ -113,6 +114,7 @@ try{
   const url=new URL(route.request().url());
   if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><main></main>'});
   const prefix='/motion/'+e.scenes[0].motionCode.hash;
+  if(url.pathname===prefix+'-loop.mp4')return route.fulfill({contentType:'video/mp4',body:readFileSync('public'+url.pathname)});
   if(url.pathname===prefix+'.png'||url.pathname===prefix+'-review.png')return route.fulfill({contentType:'image/png',body:readFileSync('public'+url.pathname)});
   return route.abort();
  });
@@ -122,6 +124,17 @@ try{
  await page.getByLabel('Shot direction').waitFor();
  await page.locator('main img').evaluate(el=>el.decode());
  await page.getByText('What the reviewer saw').click();
+ await page.getByLabel(/Motion sampling/).selectOption('cinematic');
+ assert.equal(await page.evaluate(()=>window.selected),'cinematic');
+ await page.getByText(/Motion replay/).click();
+ if(e.scenes[0].motionCode.analysis.window.video){
+  const replay=page.locator('video');
+  assert.ok((await replay.getAttribute('src')).endsWith('-loop.mp4'));
+  if(await replay.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.42E01E"'))){
+   await replay.evaluate(v=>v.play());
+   await page.waitForFunction(()=>document.querySelector('video').currentTime>0);
+  }
+ }
  assert.equal(await page.locator('figure').count(),3);
  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
  assert.equal(await page.getByRole('img',{name:'Frame 30'}).count(),1);

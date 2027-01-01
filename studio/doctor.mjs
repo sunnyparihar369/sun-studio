@@ -11,6 +11,10 @@ const checks = {
   'Python for video export':
     spawnSync('python', ['--version'], { windowsHide: true, stdio: 'ignore' }).status === 0,
   'FFmpeg and FFprobe for video export': has('ffmpeg') && has('ffprobe'),
+  'Style Maker · local measurements (Python, NumPy)': spawnSync('python',['-c','import numpy'],{windowsHide:true,stdio:'ignore'}).status===0,
+  'Optional rea-video shot detection (OpenCV)': spawnSync('python',['-c','import cv2'],{windowsHide:true,stdio:'ignore'}).status===0,
+  'Optional YouTube and Reel references (yt-dlp)': spawnSync('yt-dlp',['--ignore-config','--version'],{windowsHide:true,stdio:'ignore'}).status===0,
+  'Optional Bloodshot scene rendering': spawnSync(process.env.BLOODSHOT_CLI||'bloodshot',['--version'],{windowsHide:true,stdio:'ignore'}).status===0,
   ['Style library (' + (catalogue.length + 1) + ' styles including Sun Original)']: !missing.length,
   'Optional effects bank': existsSync('public/sfx/earshot/bank.json'),
   'Optional lip sync': existsSync(

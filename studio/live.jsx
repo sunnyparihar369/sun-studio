@@ -5,11 +5,6 @@ import {Mascot} from './Mascot';
 
 const sample='Hook the viewer in the first 10 seconds. Start with the surprising result, explain why it matters and skip the greeting.';
 const labels={queued:'Queued',working:'Applying',thinking:'Thinking',applied:'Applied',answered:'Answered',unchanged:'No change',failed:'Failed',stopped:'Stopped'};
-function receipt(m){
- if(m.kind==='ask')return 'Got it. I’m checking your question against the current production.';
- if(m.stage==='script')return 'Got it. I’ll review your direction with the current draft.';
- return 'Got it. I’ll use your direction starting with shot '+m.shot+'. The current shot may run again.';
-}
 export function LiveChat({job,role,choose,api,draftRef}){
  const {messages,stage,shot}=job.live;
  const [kind,setKind]=useState('direct'),[value,type]=useState(''),[busy,setBusy]=useState(false),[error,warn]=useState('');
@@ -47,17 +42,17 @@ export function LiveChat({job,role,choose,api,draftRef}){
   <div role="log" className="liveThread" aria-label="Production conversation">
    {!messages.length&&!outgoing&&<div className="liveStart"><b>Talk to the team</b><p>Ask about the current work or give a creative note. Everyone on this run shares the conversation.</p></div>}
    {messages.map(m=><div key={m.key} className="liveItem">
-    <div className="liveSent">{m.message}</div>
+    <div className="liveSent" dir="auto">{m.message}</div>
     <div className="liveWho"><Mascot role={m.role}/><strong>{m.role}</strong><small className={m.status}>{m.status==='applied'&&<Check size={12}/>} {labels[m.status]}</small></div>
-    {['queued','thinking','working'].includes(m.status)&&<p>{receipt(m)}</p>}
-    {m.reply&&<p>{m.reply}</p>}
+    {m.reply&&<p dir="auto">{m.reply}</p>}
+    {m.beat&&<details><summary>Shot {m.shot}</summary><p dir="auto">{m.beat}</p></details>}
     {m.after&&<div className="liveChange"><small>Shot {m.shots[0]}{m.shots.length>1?' · '+m.shots.length+' shots updated':''}</small><del>{m.before}</del><div>{m.after}</div></div>}
     {m.art&&<details><summary>Updated visual direction</summary><p>{m.art}</p></details>}
    </div>)}
    {outgoing&&!delivered&&!closed&&<div className="liveItem">
-    <div className="liveSent">{outgoing.message}</div>
+    <div className="liveSent" dir="auto">{outgoing.message}</div>
     <div className="liveWho"><Mascot role={outgoing.role} active/><strong>{outgoing.role}</strong></div>
-    <p>{outgoing.received?outgoing.reply||receipt(outgoing):'Sending your message…'}</p>
+    {outgoing.reply?<p dir="auto">{outgoing.reply}</p>:<small role="status">{outgoing.received?labels.queued:'Sending…'}</small>}
    </div>}
    <div ref={tail}/>
   </div>

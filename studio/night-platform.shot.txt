@@ -1,0 +1,58 @@
+// Last train. At the platform edge, a runner tries to catch the departing lights.
+const runner=perform('run',seconds,{yaw:1.31,x:-2.85,z:.08,tempo:.9});
+const cx=runner.x,cz=runner.z, lift=.025*cos(seconds*4);
+world('noir-maquette');
+camera(cx+2.85-t*1.12,1.12+lift,cz+3.46-.43*t,cx+.38,1.02,cz,39);
+film({aperture:.038,shutter:.48,bloom:.19,grain:.009,contrast:1.01,exposure:1.08});
+sky('#13253f','#4b3f5d',.62);
+atmosphere('#355473',.081);
+weather('rain',.42,2.2);
+light(-4,6,-2,'#8cbdf7',1.6,'sun');
+light(cx+.75,1.9,cz+1.4,'#ffbf80',3.7);
+light(cx-1.8,2.1,cz-.95,'#74ccff',3.3);
+const block=(x,y,z,w,h,d,c,g=0)=>shape('box',x,y,z,w,h,d,c,0,0,0,g);
+const metal='#193046',yellow='#f8b34b',warm='#ffca84',cream='#fcd699';
+finish('rainstone');
+block(0,-.15,1.7,45,.3,6,'#263852');
+finish('matte');
+block(0,.005,-.94,44,.009,.091,yellow);
+block(0,.004,-1.24,44,.011,.025,'#fae6b5');
+for(let j=-15;j<16;j++){
+ block(j*1.2,.005,.97,.011,.01,4.5,'#131e30');
+ block(j*.52,.011,-.77,.39,.021,.08,'#e19e43');
+}
+const train=-3-t*9;
+finish('brushed');
+block(train,1.17,-3.05,47,3.3,2.5,'#315674');
+block(train,1.21,-1.79,47,.16,.025,'#f79354');
+block(train,.42,-1.79,47,.042,.026,'#ffcda3');
+finish('matte');
+for(let j=-9;j<=12;j++){
+ const x=train+j*1.45;
+ block(x,1.94,-1.77,1.22,1.04,.08,'#12293e');
+ const lit=sin(j*7.2)>-.45;
+ block(x,1.94,-1.71,1.1,.925,.035,lit?warm:'#4490af',lit?1.35:.39);
+ block(x-.08,1.93,-1.68,.023,.95,.05,metal);
+ if(lit){
+  const pos=x+.25*sin(j);
+  block(pos,1.56,-1.64,.45,.26,.075,'#243745');
+  shape('sphere',pos,1.77,-1.64,.27,.33,.09,'#243745');
+ }
+}
+for(let j=-4;j<=5;j++){
+ const x=j*3.1;
+ block(x,1.9,-1.44,.11,3.8,.14,metal);
+ block(x,3,-1.43,.28,.19,.22,'#142938');
+ block(x,3.23,-.5,2.94,.05,.09,'#233446');
+ block(x,3.15,-.5,2.63,.041,.07,'#ffdb8d',3);
+}
+block(0,3.42,-1.5,40,.25,3.8,'#1b324a');
+const sx=-.65;
+spotlight(sx,3.24,-.73,.57,0,.8,'#ffce8a',38,.53,.28);
+for(let i=0;i<23;i++){
+ const x=-6+rand(i+20)*12,z=-.7+rand(i+70)*3.2;
+ const d=(seconds*1.8+rand(i+8))%1;
+ shape('torus',x,.018,z,.016+.21*d,.016+.21*d,.012,'#6593ad',PI/2,0,0,.16*(1-d));
+}
+finish('matte');
+actor({...runner,...expression('focus',.86),shirt:'#dc3940',pants:'#1d2b4e',shoes:'#b62330',trim:'#ffb222',hair:'#121526',skin:'#ad603f',look:-.08-.38*sin(PI*t),haircut:'short'});

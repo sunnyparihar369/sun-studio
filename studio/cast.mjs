@@ -1,4 +1,3 @@
-// Both artists have a turn in the illustration slot, depending on the animation mode.
 export const cast = [
   ['Director', 'Coordinates the script, visuals, sound and final cut.'],
   ['Researcher', 'Finds topics and turns research into pitches.'],

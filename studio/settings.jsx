@@ -1,3 +1,4 @@
+import {qualityModes} from '../src/cinema/sampling.mjs';
 import {directions} from './explainer-directions.mjs';
 import React from 'react';
 import {Film,Smartphone} from 'lucide-react';
@@ -5,6 +6,13 @@ import {defaults,dimensions,shotCount,specification} from './spec.mjs';
 
 export function validSpec(settings){
  try{specification(settings);return true}catch{return false}
+}
+export function MotionQuality({value='live',onChange,disabled=false}){
+ return <label>Motion sampling<select value={value} disabled={disabled} onChange={ev=>onChange(ev.target.value)}>
+  {Object.entries(qualityModes).map(([k,n])=><option key={k} value={k}>{k[0].toUpperCase()+k.slice(1)} · {n}×</option>)}
+ </select>
+ <small>{value==='live'?'One sample per frame.':qualityModes[value]+' samples per exported frame. Slower export, smoother motion. Playback stays at 1×.'}</small>
+ </label>;
 }
 export function VideoSettings({value:v,onChange,template}){
  const choose=kind=>{if(kind!==v.kind)onChange(defaults(kind))};
@@ -37,6 +45,9 @@ export function VideoSettings({value:v,onChange,template}){
  <label>Frame rate<select {...field('fps')}><option value={30}>30 fps</option><option value={60}>60 fps</option></select></label>
  <label>Render quality<select {...field('quality')}>{[480,720,1080,2160].map(q=><option key={q} value={q}>{q}p</option>)}</select></label>
  </div>
+ {(template||['creative','spatial'].includes(v.animation))&&<MotionQuality value={v.renderMode} onChange={renderMode=>onChange({renderMode})}/>}
+ {['creative','spatial'].includes(v.animation)&&<label><input type="checkbox" checked={!!v.refinement} onChange={ev=>onChange({refinement:ev.target.checked})}/> Allow extra revisions for difficult shots
+ <small>Up to 6 attempts, or 9 for physical action. Extra AI requests may cost more. Stops on approval.</small></label>}
  {template?<p>Saved templates use their existing shots and timing. Start from a brief to set a new duration.</p>:<>
  <div className="durationRow"><span>Target duration</span>
  <label><input type="number" min="0" max={max} value={Math.floor(v.duration/60)} onChange={ev=>onChange({duration:Number(ev.target.value)*60+v.duration%60})}/> min</label>

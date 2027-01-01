@@ -55,6 +55,8 @@ public/foley/*
 !public/motion/25278113a7f0813f73c0ad2a5fb6d1dfc372407960a1f4822e670b456e22aebc*
 # ARC 55
 !public/motion/0394857fd4ea089b58cae4ae42a3b4d94b7830ae71bcb1ddcc5289d635045908*
+# User-supplied character models
+public/models/
 # Follow the Light
 !public/motion/9645da947cb83407152253bda612dafa6970b69aff9b0009edd7c22561c38e28*
 !public/motion/fa66c255f4c12f2eb4c1f42638348ebff6681f65b7e66874c3d6a32425be45e5*

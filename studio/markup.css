@@ -1,0 +1,11 @@
+.frameMarkup{background:var(--panel,#17191e);color:inherit;border:1px solid #ffffff24;border-radius:16px;width:min(840px,95vw);padding:16px;max-height:94dvh;margin:auto;box-shadow:0 18px 90px #0008}
+.frameMarkup::backdrop{background:#08090dda}
+.frameMarkup header,.frameMarkup .row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.frameMarkup header button,.frameMarkup .row small{margin-left:auto}
+.frameMarkup .row small{margin-right:auto;margin-left:0}
+.frameMarkup .markSurface{position:relative;max-width:100%;max-height:54dvh;margin:0 auto 8px;width:auto;overflow:hidden;border-radius:6px}
+.markSurface :is(img,svg){position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.frameMarkup fieldset{display:grid;gap:6px;border:0;margin:0;padding:0}
+.frameMarkup textarea{resize:vertical;min-height:56px;width:100%}
+.frameMarkup small{font-size:12px;color:#b5bdcc}
+.frameMarkup .primary{justify-self:end}

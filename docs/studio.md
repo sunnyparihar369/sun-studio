@@ -28,6 +28,16 @@ Select the provider, leave the model blank to use the CLI default, and click **T
 
 Writing, research pitches, animation, reviews, revisions and copy use this choice. Use a vision-capable model for animation and visual review. The CLI receives the relevant script, brief, creative context or selected frames. CLI history, configuration and usage policies belong to that provider. Gemini opening analysis, speech synthesis and YouTube search use separate credentials. Existing local YouTube skill guides and tools are detected in ~/.codex/skills or the directory specified by the PAISA_SKILLS_DIR environment variable. Without those extras the core workflow uses the built-in writing direction and leaves hook and title scores blank. Individual Skills tools still require their installed files.
 
+### Agent usage and retries
+
+In **Agent settings**, expand **Current production** or **All agent usage**. Click **Rescan** to refresh. Studio counts requests, failures and tokens reported by the CLI from the time tracking is installed. Cached tokens are already included in input. Unmetered calls have no reported totals. Compare these numbers with the provider's billing dashboard for actual charges. Voice synthesis is billed separately.
+
+The optional **Utility model ID** uses the same CLI for live Ask only replies, weekly plans and comment triage. Leave it blank to keep the current model for everything. **Test utility model** sends a small request that can use credits. Animation, scriptwriting and reviews always use the main model.
+
+For an interrupted animation, leave the retry direction blank to keep the plan and reuse a matching compiled draft or repair request when available. A changed brief, timing, style or model can require fresh work. Studio checks the frames again before visual approval. On longer shots the animator can return precise edits and reuse reviewed drawing functions within the production. Full replacements are still available for structural changes.
+
+Aggregate counters live in out/account/agent-usage.json and out/desk/&lt;production-id&gt;/agent-usage.json. These files contain agent names, provider and model identifiers, and counts. Drafts waiting for review are separate local project files under pending/.
+
 ### Publishing destinations
 
 #### Quick Connect with Zernio
@@ -147,11 +157,17 @@ YouTube requests use the system YOUTUBE_API_KEY or the project .env value and co
 
 If you add GEMINI_API_KEY to .env, the next scan can send up to three public YouTube URLs to Gemini for opening analysis (up to 30 seconds each). This may incur charges. You can change GEMINI_MODEL or disable analysis in Autopilot. Previously analyzed openings can be reused. Check source links before using a pitch. Enter verified facts in the production brief.
 
-**Publisher** can prepare copy and a 1280 × 720 thumbnail for a preview or export. Use Generate SEO package, select a title, edit the fields and save. The package uses narration and the episode disclaimer. Manual upload needs a completed studio MP4, an explicit audience and disclosure choice, channel sign-in and final confirmation. Tags and titles are editorial suggestions, not measured search volumes.
+Open **Publisher** or click **Publish** next to the finished MP4. Check the destination, aspect ratio and duration. Studio reads the export when available and labels timeline estimates. A square or vertical video up to three minutes qualifies as a [YouTube Short](https://support.google.com/youtube/answer/15424877). Landscape videos and longer vertical videos use long-form packaging.
+
+- **Shorts** get hook-focused SEO drafts without chapter markers. Scrub the video, step by frame or jump to a scene, then save to download a 1080 × 1920 JPEG. The timestamp identifies the frame to [select in the YouTube mobile app](https://support.google.com/youtube/answer/10343433). Sun Studio skips custom thumbnail uploads for Shorts, including older packages.
+- **Long-form** drafts include chapters when timing permits. Landscape videos retain the 1280 × 720 thumbnail editor. Vertical exports use a portrait frame.
+- **Instagram Reels** have a separate caption editor and an optional AI caption draft. The video and caption go to Instagram. The portrait JPEG is available for separate use.
+
+Generating SEO or drafting a caption uses your agent. Picking and saving a frame runs locally. Regenerating a package replaces its existing copy. The footer explains missing information. Select the destination, answer the required questions and save your edits, then choose **Review & publish**. Check each account, preview and visibility before the separate confirmation step.
 
 1. In Google Cloud, enable YouTube Data API v3, configure OAuth consent and add your Google account as a test user if applicable. Download a Desktop OAuth client and import its JSON from the YouTube setup screen, or save it as youtube-client.json in the project root. The studio also recognizes compatible web client files in the parent Downloads folder with the exact registered redirect http://127.0.0.1:8765/oauth/youtube/callback. Select only a client you own.
 2. Click Connect YouTube. Choose the intended channel on Google's consent page and verify its name in Publisher. The youtube.force-ssl scope allows channel management, uploads, thumbnails and visibility changes. The refresh token is protected with Windows DPAPI under out/account. Disconnect removes the local token. Manage grants in your Google account. Keep out/ and all credential files private.
-3. Choose Private, Unlisted, Public or a future local time. Review the exact video, settings, thumbnail and metadata before confirming. Upload starts privately with subscriber notifications disabled. YouTube receives the thumbnail before any visibility change. The channel must have thumbnail permissions. Select the default thumbnail option before starting if needed. Check YouTube Studio for Shorts frame selection and processing.
+3. Choose Private, Unlisted, Public or a future local time. Direct Connect starts privately with subscriber notifications disabled. Long-form custom thumbnails require channel permission. Select the default thumbnail option if needed.
 4. If delivery stops, check the existing YouTube link and use Review delivery for that production. Partial uploads and delivery receipts live in out/desk alongside each export. Do not remove these files mid-upload. Closing the studio does not cancel a schedule already accepted by YouTube.
 
 Run the offline integration tests with `node --test studio/flow.test.mjs studio/youtube.test.mjs`.

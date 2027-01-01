@@ -1,6 +1,6 @@
 {
   "name": "sun-studio",
-  "version": "0.1.0-beta.4",
+  "version": "0.1.0-beta.5",
   "private": true,
   "description": "Local production studio for scripting, animating, editing and publishing videos and Shorts",
   "scripts": {
@@ -16,8 +16,11 @@
     "start": "node studio/server.mjs",
     "test": "node --test \"studio/*.test.mjs\"",
     "doctor": "node studio/doctor.mjs",
+    "analytics": "node scripts/analytics.mjs report",
+    "analytics:serve": "node scripts/analytics.mjs serve",
     "setup": "node studio/setup.mjs",
     "check": "npm run typecheck && npm test",
+    "benchmark": "node scripts/benchmark-render.mjs",
     "smoke": "node studio/smoke.mjs"
   },
   "dependencies": {
@@ -30,14 +33,18 @@
     "@remotion/cli": "4.0.550",
     "@remotion/player": "4.0.550",
     "@remotion/three": "4.0.550",
+    "acorn": "8.19.2",
     "ajv": "^8.20.0",
+    "eslint-scope": "5.1.1",
     "esbuild": "0.28.1",
+    "fflate": "0.8.4",
     "google-auth-library": "^11.4.1",
     "lucide-react": "1.94.0",
     "quickjs-emscripten": "0.32.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "remotion": "4.0.550",
+    "semver": "7.5.3",
     "three": "0.180.0",
     "playwright-core": "1.65.2"
   },

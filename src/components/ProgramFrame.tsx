@@ -3,22 +3,9 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {cancelRender,continueRender,delayRender,getRemotionEnvironment,staticFile,useCurrentFrame,useVideoConfig} from 'remotion';
 import {paintFrame,validateFrame,takeAssets} from '../motion.mjs';
 import {BaseScene} from '../types';
-import {ThreeCanvas} from '@remotion/three';
-import {useThree} from '@react-three/fiber';
-import {makeStage} from '../stage.mjs';
+import {createPlayer} from '../stage.mjs';
+import {compactTrack,drawTemporal2D} from '../cinema/sampling.mjs';
 import {validateSpace} from '../spatial.mjs';
-
-function Stage({commands,shot,seconds}:{commands:unknown[];shot:BaseScene;seconds:number}){
- const scene=useThree(state=>state.scene);
- const camera=useThree(state=>state.camera);
- const gl=useThree(state=>state.gl);
- const [stage]=useState(()=>makeStage(gl));
- useLayoutEffect(()=>{
-  stage.update(scene,camera,commands,seconds,shot.lipSync?.cues||[],shot.art!.background);
- },[scene,camera,stage,commands,shot,seconds]);
- useEffect(()=>()=>stage.dispose(),[stage]);
- return <primitive object={stage.root} dispose={null}/>;
-}
 
 // Remotion and Studio play the same checked drawing track. No generated
 // JavaScript is ever imported, evaluated or injected into a browser.
@@ -26,6 +13,16 @@ export function ProgramFrame({scene,vertical}:{scene:BaseScene;vertical:boolean}
  const frame=useCurrentFrame(),{durationInFrames,width,height,fps}=useVideoConfig();
  const {hash,frames,spatial}=scene.motionCode!;
  const canvas=useRef<HTMLCanvasElement>(null);
+ const space=useRef<HTMLCanvasElement>(null);
+ const buffer=useRef<HTMLCanvasElement|null>(null);
+ const player=useRef<ReturnType<typeof createPlayer>|null>(null);
+ const mode=getRemotionEnvironment().isRendering?scene.motionCode?.renderMode??'live':'live';
+ const cuts=scene.motionCode?.analysis?.audit?.cutFrames;
+ useLayoutEffect(()=>{
+  if(!spatial||!space.current)return;
+  const gl=createPlayer(space.current);player.current=gl;
+  return ()=>{gl.dispose();player.current=null};
+ },[spatial]);
  const art=useRef<Record<string,HTMLImageElement>>({});
  const [track,setTrack]=useState<unknown[][]>();
  const [error,fail]=useState('');
@@ -39,6 +36,13 @@ export function ProgramFrame({scene,vertical}:{scene:BaseScene;vertical:boolean}
    const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
    if(!Array.isArray(data)||data.length!==frames)throw Error('Incomplete motion track');
    for(const commands of data)(spatial?validateSpace:validateFrame)(commands);
+   if(spatial&&!controller.signal.aborted){
+    await player.current!.loadModels(data,async id=>{
+     const result=await fetch(staticFile('models/'+id+'.glb'),{signal:controller.signal});
+     if(!result.ok)throw Error('Missing GLB '+id);
+     return result.arrayBuffer();
+    });
+   }
    if(!spatial){
     const dependencies=takeAssets(data);
     if(dependencies.length&&(getRemotionEnvironment().isRendering||!scene.motionCode?.assets?.length)){
@@ -53,7 +57,7 @@ export function ProgramFrame({scene,vertical}:{scene:BaseScene;vertical:boolean}
     if(controller.signal.aborted)return;
     art.current=Object.fromEntries(artwork);
    }
-   if(!controller.signal.aborted)setTrack(data);
+   if(!controller.signal.aborted)setTrack(compactTrack(data));
   }
   read().catch(err=>{if(!controller.signal.aborted){fail(err.message);cancelRender(err)}});
   return ()=>{controller.abort();continueRender(handle)};
@@ -61,8 +65,9 @@ export function ProgramFrame({scene,vertical}:{scene:BaseScene;vertical:boolean}
  const i=Math.round(frame*(frames-1)/Math.max(1,durationInFrames-1));
  const commands=track?.[Math.max(0,Math.min(frames-1,i))];
  useLayoutEffect(()=>{
-  if(!commands)return;
+  if(!commands||!track)return;
   if(spatial){
+   player.current!.paint(track,i,frame/fps,fps,mode,cuts??[],scene.lipSync?.cues||[],scene.art!.background,width,height);
    const overlay=canvas.current?.getContext('2d');
    if(overlay){
     overlay.clearRect(0,0,width,height);
@@ -72,17 +77,18 @@ export function ProgramFrame({scene,vertical}:{scene:BaseScene;vertical:boolean}
   }
   if(!canvas.current)return;
   const ctx=canvas.current.getContext('2d')!;
-  paintFrame(ctx,commands,vertical?540:960,vertical?960:540,scene.art!.background,art.current,(w,h)=>{
+  buffer.current??=document.createElement('canvas');
+  drawTemporal2D(ctx,track,i,frame/fps,fps,mode,cuts??[],(target,ops)=>{
+   paintFrame(target,ops,vertical?540:960,vertical?960:540,scene.art!.background,art.current,(w,h)=>{
     const layer=document.createElement('canvas');layer.width=w;layer.height=h;return layer;
-  });
+   });
+  },buffer.current);
   continueRender(handle);
- },[commands,spatial,vertical,handle,scene.art,width,height]);
+ },[commands,spatial,vertical,handle,scene.art,scene.lipSync,width,height,i,frame,fps,track,mode,cuts]);
  if(error)return <div role="alert">{error}</div>;
- if(spatial)return commands?<div style={{width,height,position:'relative',transformOrigin:'top left',transform:'scale('+(vertical?1080:1920)/width+','+(vertical?1920:1080)/height+')'}}>
-  <ThreeCanvas width={width} height={height} dpr={1} shadows="percentage" camera={{near:.03,far:300}} gl={{antialias:true,preserveDrawingBuffer:true}}>
-   <Stage commands={commands} shot={scene} seconds={frame/fps}/>
-  </ThreeCanvas>
-  <canvas ref={canvas} width={width} height={height} style={{position:'absolute',inset:0,pointerEvents:'none',width:'100%',height:'100%'}}/>
- </div>:null;
- return <canvas ref={canvas} width={width} height={height} style={{width:'100%',height:'100%',display:'block'}}/>;
+ if(spatial)return <div style={{width,height,position:'relative',transformOrigin:'top left',transform:'scale('+(vertical?1080:1920)/width+','+(vertical?1920:1080)/height+')'}}>
+  <canvas ref={space} data-take={hash} data-frame={commands?i:undefined} style={{display:'block',width,height}}/>
+  <canvas ref={canvas} data-take={hash} data-frame={commands?i:undefined} width={width} height={height} style={{position:'absolute',inset:0,pointerEvents:'none',width:'100%',height:'100%'}}/>
+ </div>;
+ return <canvas ref={canvas} data-take={hash} data-frame={commands?i:undefined} width={width} height={height} style={{width:'100%',height:'100%',display:'block'}}/>;
 }

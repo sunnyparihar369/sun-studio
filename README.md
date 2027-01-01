@@ -13,6 +13,10 @@
 
 **Direct an animated short, explainer or product film from your desktop.** Sun Studio turns a brief into a script, storyboard and editable timeline. Work with AI agents on individual scenes, bring your own voice service and export an MP4 in landscape or portrait.
 
+## Make a style from a video
+
+Open **Style Maker** in the style library. Paste a public YouTube link or choose a local clip. Inspect the palette, camera movement and estimated shots, then save the look and write a new story. Choose your own timing, adapt the pacing or match the estimated cut lengths. [Supported links, local setup and privacy](docs/style-maker.md)
+
 ## Made in Sun Studio
 
 ### Nine Lives
@@ -56,6 +60,10 @@ paid services, or publish anything. Show me how to preview Nine Lives
 without an AI account.
 ```
 
+## Updating Sun Studio
+
+Click **Sun Studio** in the top left to check for updates and read release notes. Studio checks official GitHub releases once a day while open. Choose **Update now**, **Later** or **Skip this version**. Save open edits before installing. [Update instructions for older copies, Git and ZIP](docs/updates.md)
+
 ## Make your first cut
 
 **Try a film without an AI account.** The included templates run locally. If your agent already opened Sun Studio, skip to step 3.
@@ -91,9 +99,13 @@ The Windows launcher tries port 3927 if 3917 is busy. The direct Meta sign-in ca
 | Creative decision | Where to make it |
 | --- | --- |
 | Turn a brief into a storyboard | In **Agent settings**, connect Codex, Claude Code or OpenCode. Start with a topic, your own script or a research pitch. |
+| Review privacy settings | **Agent settings → Usage sharing** is off by default. The source build has no reporting destination. [See what an opt-in report contains](docs/analytics.md) |
 | Find a story for any niche | Select an animation style and open **Researcher**. In **Scan settings**, enter up to five topics. **Scan now** searches YouTube and uses your selected writing provider. |
 | Pitch from a saved video | In **Competitors** or **Source videos**, use **Pitch from this video** or **Pitch from outliers**. These reuse saved results and call your writing provider without a new YouTube search or Gemini analysis. |
 | Change a single shot | Select its timeline clip and direct the edit. Review the preview before exporting. [Animation guide](CINEMA.md) |
+| Mark a frame | Pause a programmed shot and click the pencil. Circle the detail to correct and preview an agent revision. |
+| Speed up exports | [GPU setup, native 2D and benchmarks](docs/render-speed.md) · [Import animated GLBs](docs/render-speed.md#import-a-character) |
+| Direct a character in 3D | Try [Last train](studio/night-platform.shot.txt), inspect its gait and lighting, then choose the [motion sampling level](CINEMA.md#motion-quality) for export. |
 | Choose a look | Search Sun Original and 99 styles from Lemo-Opuscar by Lemomo (LemoLab). [Style installation, credits and terms](docs/studio.md#visual-production-desk) |
 | Narrate a film | Add OpenAI, ElevenLabs, Google Cloud, Sarvam, an OpenAI-compatible server or a custom HTTP voice service. [Voice profiles](docs/voice-and-series.md) |
 | Produce a series | Reuse settings across episodes. Review each stage in **Manual** or configure **Autopilot** for delivery. [Series guide](docs/voice-and-series.md#make-a-series) |

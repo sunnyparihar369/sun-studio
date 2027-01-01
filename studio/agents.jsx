@@ -5,6 +5,8 @@ import './agents.css';
 import {Mascot} from './Mascot';
 import {Channels,Network} from './channels';
 import {Destinations,InstagramConsent} from './targets';
+import {PublishPreview} from './PublishPreview';
+import {customThumbnail} from './publish-format.mjs';
 
 async function call(op,b={}){
  const r=await fetch('/yt/'+op,{method:'POST',headers:{'X-Paisa':'desk'},body:JSON.stringify(b)});
@@ -211,15 +213,63 @@ export function Research({close,produce,locked,style}){
  </Window>
 }
 const loginHints={codex:'codex login',claude:'claude auth login',opencode:'opencode auth login'};
-function AgentSettings({close,saved}){
+function UsageRows({rows,label}){
+ const total=key=>rows.reduce((sum,row)=>sum+row[key],0);
+ const unknown=total('calls')-total('metered');
+ const show=(r,k)=>r.metered?r[k].toLocaleString():'—';
+ return <details className="agentUsage">
+  <summary>{label} · {total('calls')} {total('calls')===1?'request':'requests'}{total('metered')?' · '+(total('input')+total('output')).toLocaleString()+' reported tokens':''}</summary>
+  {rows.length?<><div><table aria-label={label+' usage'}>
+   <thead><tr><th>Agent</th><th>Calls</th><th>Input</th><th>Cached</th><th>Output</th></tr></thead>
+   <tbody>{rows.map((r,i)=><tr key={i}><th scope="row">{r.agent}<small>{r.provider} · {r.model||'default'}</small>
+    {!!(r.calls-r.metered)&&<small>{r.calls-r.metered} unmetered</small>}{!!r.failed&&<small>{r.failed} failed</small>}</th>
+    <td>{r.calls}</td><td>{show(r,'input')}</td><td>{show(r,'cached')}</td><td>{show(r,'output')}</td></tr>)}</tbody>
+  </table></div>
+  <p>Input includes cached tokens. {unknown>0&&('Token counts unavailable for '+unknown+(unknown===1?' request. ':' requests. '))}Provider billing and voice credits are separate.</p>
+  {!!total('restored')&&<p>Drafts restored before review · {total('restored')}</p>}</>:<p>Usage will appear after the next agent request.</p>}
+ </details>
+}
+export function AnalyticsSettings(){
+ const [info,setInfo]=useState(),[busy,wait]=useState(false),[error,warn]=useState('');
+ async function update(choice){
+  wait(true);warn('');
+  try{
+   const payload=choice===undefined?{op:'status'}:{op:'consent',enabled:choice,origin:info.origin};
+   const response=await fetch('/analytics',{method:'POST',headers:{'X-Paisa':'desk'},body:JSON.stringify(payload)});
+   const next=await response.json();
+   if(!response.ok)throw Error(next.error);
+   setInfo(next);
+  }catch(e){warn(e.message)}finally{wait(false)}
+ }
+ useEffect(()=>{update()},[]);
+ useEffect(()=>{
+  if(!info?.enabled||!info.pending)return;
+  const timer=setTimeout(()=>update(),1200);
+  return ()=>clearTimeout(timer);
+ },[info?.enabled,info?.pending]);
+ return <section className="sharingOptions" aria-label="Optional analytics">
+  <div><strong>Usage sharing</strong><span>{info?(info.enabled?'On':'Off'):'—'}</span></div>
+  {info&&<>
+   {info.disabled?<p>Sharing is disabled by DO_NOT_TRACK.</p>:!info.origin?<p>This build has no analytics destination. Usage stays on this computer.</p>:<>
+    <p>Help measure installations, active days and successful video exports. Studio sends a random installation ID and the total number of exported projects to <strong>{info.origin}</strong>. The server records the day. No project content, keys or account details are included.</p>
+    <p>Sharing is optional. Turning it off clears this computer’s ID and stops future reports. Previously submitted counts remain.</p>
+    {info.enabled&&<p role="status">{info.videos} exported {info.videos===1?'project':'projects'} since opting in · {info.pending?'Report pending':('Last reported '+info.lastSent+' UTC')}</p>}
+    <button className="outline" disabled={busy} onClick={()=>update(!info.enabled)}>{info.enabled?'Turn off sharing':'Share usage counts'}</button>
+   </>}
+   {!info.enabled&&info.saved&&<button className="outline" disabled={busy} onClick={()=>update(false)}>Clear saved sharing preference</button>}
+  </>}
+  {error&&<p className="error" role="alert">{error}</p>}
+ </section>;
+}
+function AgentSettings({close,saved,jobId}){
  const [state,set]=useState(),[form,edit]=useState({}),[busy,wait]=useState(false),[err,warn]=useState(''),[note,tell]=useState('');
  async function action(op){
   wait(true);warn('');tell('');
   try{
-   const r=await fetch('/provider',{method:'POST',headers:{'X-Paisa':'desk'},body:JSON.stringify({...form,op})});
+   const r=await fetch('/provider',{method:'POST',headers:{'X-Paisa':'desk'},body:JSON.stringify({...form,jobId,op:op==='testUtility'?'test':op,testUtility:op==='testUtility'})});
    const data=await r.json();if(!r.ok)throw Error(data.error);
-   if(op==='test')tell(data.label+' returned a valid test response.');
-   else{set(data);edit({id:data.id,model:data.model});if(op==='save'){saved(data.label);tell('Saved for future agent requests.')}}
+   if(op==='test'||op==='testUtility')tell(data.label+(op==='testUtility'?' utility model':'')+' returned a valid test response.');
+   else{set(data);edit({id:data.id,model:data.model,utilityModel:data.utilityModel});if(op==='save'){saved(data.label);tell('Saved for future agent requests.')}}
   }catch(e){warn(e.message)}finally{wait(false)}
  }
  useEffect(()=>{action('status')},[]);
@@ -227,20 +277,27 @@ function AgentSettings({close,saved}){
  return <Window title="Agent settings" close={close}>
  <p>Choose the local CLI for research, writing, animation, chat, reviews and publishing copy. Each CLI uses its own login and billing.</p>
  <fieldset disabled={busy}>
- {state?.choices.map(c=><button key={c.id} className={'choice '+(form.id===c.id?'chosen':'')} onClick={()=>{edit({id:c.id,model:c.id===state.id?state.model:''});tell('');warn('')}}>
+ {state?.choices.map(c=><button key={c.id} className={'choice '+(form.id===c.id?'chosen':'')} onClick={()=>{edit({id:c.id,model:c.id===state.id?state.model:'',utilityModel:c.id===state.id?state.utilityModel:''});tell('');warn('')}}>
  {form.id===c.id?<Check/>:<ChevronRight/>}{c.label}<small style={{marginLeft:'auto'}}>{c.installed?'Installed':'Missing'}{state.id===c.id?' · Current':''}</small></button>)}
  {current&&<>
  <p>Sign in from a terminal on this computer, then test the connection.</p><code>{loginHints[current.id]}</code>
  <label>Model ID · optional<input value={form.model||''} placeholder={form.id==='opencode'?'provider/model':'CLI default'} onChange={ev=>{edit({...form,model:ev.target.value});tell('')}}/></label>
+ <label>Utility model ID · optional<input value={form.utilityModel||''} placeholder="Use the main model" onChange={ev=>{edit({...form,utilityModel:ev.target.value});tell('')}}/></label>
+ <p>Use a lighter model for live Ask only replies, weekly plans and comment triage. Scripts, animation, repairs and reviews stay on the main model.</p>
+ {form.utilityModel?.trim()&&<button type="button" className="outline" disabled={!current.installed} onClick={()=>action('testUtility')}>Test utility model</button>}
  <p>Choose a model with image input for animation and frame review. Test sends a short text request and may use credits. Project material goes to the selected provider. Narration and Gemini keep their own settings.</p></>}
  </fieldset>
+ {state?.usage?.project&&<UsageRows rows={state.usage.project} label="Current production"/>}
+ {state?.usage?.all&&<UsageRows rows={state.usage.all} label="All agent usage"/>}
+ {state?.usage?.error&&<p>{state.usage.error}</p>}
+ <AnalyticsSettings/>
  {err&&<p className="error" role="alert">{err}</p>}{note&&<p className="notice" role="status">{note}</p>}
  <div className="footer"><button className="outline" disabled={busy} onClick={()=>action('status')}>Rescan</button>
  <button disabled={busy||!current?.installed} onClick={()=>action('test')}>Test connection</button>
  <button className="primary" disabled={busy||!current?.installed} onClick={()=>action('save')}>{busy?'Working…':'Use provider'}</button></div>
  </Window>;
 }
-export function StudioTools({current,open,locked,provider}){
+export function StudioTools({current,open,locked,provider,jobId}){
  const [active,setProvider]=useState(provider);
  const [accounts,update]=useState([]);
  const refresh=()=>call('account').then(a=>update(a.destinations)).catch(()=>{});
@@ -257,12 +314,12 @@ export function StudioTools({current,open,locked,provider}){
    </button>
   })}
  </nav>
- {current==='provider'?<AgentSettings close={close} saved={setProvider}/>:current?<Window title="Connected channels" close={close}>
+ {current==='provider'?<AgentSettings jobId={jobId} close={close} saved={setProvider}/>:current?<Window title="Connected channels" close={close}>
   <Channels call={call} initial={current} disabled={locked} change={a=>update(a.destinations)}/>
  </Window>:null}
  </>;
 }
-function Publisher({close,job,archive,restore,locked}){
+export function Publisher({close,job,archive,restore,locked}){
  const id=job.status==='done'&&job.id;
  const [a,account]=useState(),[p,set]=useState(),[d,edit]=useState(),[err,warn]=useState(''),[busy,wait]=useState(false),[review,approve]=useState(false),[ack,acknowledge]=useState('');
  const [keys,select]=useState([]),[caption,write]=useState(null),[consent,accept]=useState(false);
@@ -277,10 +334,14 @@ function Publisher({close,job,archive,restore,locked}){
  const reelText=pendingCaption??caption??(d?.description||'').split(/\n\n0:00/)[0].slice(0,2200);
  const [manage,viewChannels]=useState(false);
  const flagged=job.critic?.blocked&&ack!==id;
- const refresh=()=>call('account').then(data=>{account(data);approve(false);accept(false);select(ks=>ks.filter(k=>data.destinations.some(t=>t.key===k)))}).catch(e=>warn(e.message));
+ const refresh=()=>call('account',{refreshNames:true}).then(data=>{account(data);approve(false);accept(false);select(ks=>ks.filter(k=>data.destinations.some(t=>t.key===k)))}).catch(e=>warn(e.message));
  async function run(op,key){
   warn('');wait(true);
   try{
+   if(op==='reel-caption'){
+    const result=await call(op,{id});
+    write(result.caption);accept(false);return;
+   }
    const res=await call(op,{id,key,draft:d,revision:d?.revision,destinations,instagramNow:consent&&!scheduled,
     reelWhen:scheduled&&reelTime?new Date(reelTime).toISOString():undefined,confirmReelSchedule:scheduled&&consent,
     caption:reelText,confirm:op==='publish'&&review,acknowledgeCritic:!!id&&ack===id});
@@ -297,34 +358,49 @@ function Publisher({close,job,archive,restore,locked}){
  },[!!p?.working,!!a?.waiting,!!a?.meta?.waiting]);
  const change=(k,v)=>{edit({...d,[k]:v});approve(false)};
  const field=k=>({value:d[k],onChange:e=>change(k,e.target.value)});
+ const media=p?.media,portrait=media?.vertical&&p?.ready;
  const saved=d?.revision&&d?.cover&&JSON.stringify(p.draft)===JSON.stringify(d);
  const blocked=busy||!!p?.working||locked;
- const cover='/out/desk/'+id+'/cover.jpg?v='+d?.cover;
+ const cover=d?.cover&&(!media?.vertical||d.coverLayout==='portrait'&&d.coverFrame===p.draft.coverFrame)?'/out/desk/'+id+'/cover.jpg?v='+d.cover:null;
  const label=d?.privacy==='schedule'?'Schedule release':d?.privacy==='public'?'Publish publicly':'Upload '+d?.privacy;
+ const issue=!p||!a?'Loading export and channels…':!p.ready?'Export the MP4 before publishing.':
+  !a.destinations?.length?'Connect a channel with Manage channels.':
+  !targets.length?(p.deliveries?.length&&a.destinations.every(t=>p.deliveries.some(r=>r.key===t.key&&r.complete))?'Delivered to all connected accounts.':'Select a destination under Publish to.'):
+  flagged?'Review the Video Critic warnings.':
+  yt&&(!d?.kids||!d?.synthetic)?'Answer both YouTube audience and disclosure questions.':
+  yt&&d.privacy==='schedule'&&!(Date.parse(d.when)>Date.now())?'Choose a future YouTube release time.':
+  yt&&!saved?'Save the YouTube package to continue.':
+  ig&&!media?.reel?'Instagram requires a 3 second to 15 minute export.':
+  ig&&!future?'Choose a future Reel time.':ig&&!reelText.trim()?'Add an Instagram caption.':
+  ig&&!consent?'Confirm the Instagram release above.':locked?'Finish the active production first.':'';
  if(manage)return <Window title="Connected channels" close={()=>{viewChannels(false);refresh();if(id)run('status');window.dispatchEvent(new Event('focus'))}}>
   <Channels call={call} disabled={blocked||review}/>
  </Window>;
  return <Window title="Publisher" close={close} wide>
- <button className="channelsLink" disabled={blocked||review} onClick={()=>viewChannels(true)}><Network name="youtube"/><Network name="instagram"/> Manage channels <ChevronRight/></button>
+ {!review&&<button className="channelsLink" disabled={blocked} onClick={()=>viewChannels(true)}><Network name="youtube"/><Network name="instagram"/> Manage channels <ChevronRight/></button>}
  {err&&<p className="error">{err}</p>}
- {id&&<Destinations accounts={a?.destinations} keys={keys} receipts={p?.deliveries} disabled={blocked||review} checkStatus={key=>run('zernio-check',key)} change={next=>{select(next);accept(false);setReelTime(null)}}/>}
+ {id&&!review&&<Destinations accounts={a?.destinations} keys={keys} receipts={p?.deliveries} disabled={blocked} checkStatus={key=>run('zernio-check',key)} change={next=>{select(next);accept(false);setReelTime(null)}}/>}
  {!id?<><p>Choose a saved cut to prepare a post. Upload is available once you export the MP4.</p>
  {archive.map(item=><button key={item.id} className="wide" disabled={locked} onClick={()=>restore(item)}><Play/><div>{item.title}<p>{item.movie?'MP4':'Preview'} · {date(item.time)}</p></div><ChevronRight/></button>)}</>:<>
- <div className="bar"><strong>{job.episode.title}</strong><small>{job.format} · {job.movie?'MP4':'Preview'}</small></div>
- {job.movie&&<video controls preload="metadata" src={job.movie} poster={d?.cover?cover:undefined}/>}
+ <div className="bar"><strong>{job.episode.title}</strong><small>{job.movie?'MP4':'Preview'}</small></div>
+ {media&&d&&<PublishPreview job={job} media={media} draft={d} edit={edit} locked={blocked||p.started} yt={yt} ig={ig} cover={cover}
+  caption={reelText} targets={targets} review={review} visibility={label}/>}
+ {portrait&&ig&&!yt&&!review&&!p.started&&<button className="outline" disabled={blocked} onClick={()=>run('save')}>Save portrait cover</button>}
  {p?.working&&<p className="working"><LoaderCircle className="spin"/>{p.working}</p>}
- {ig&&d&&<><label>Instagram caption · {reelText.length}/2200<textarea rows={4} maxLength={2200} value={reelText} disabled={blocked||review||!!pendingCaption} onChange={e=>write(e.target.value)}/></label>
+ {ig&&d&&!review&&<><label>Instagram caption · {reelText.length}/2200<textarea rows={4} maxLength={2200} value={reelText} disabled={blocked||!!pendingCaption} onChange={e=>{write(e.target.value);accept(false)}}/></label>
+ {!pendingCaption&&<button className="outline" disabled={blocked} onClick={()=>run('reel-caption')}><RefreshCw/> Draft Reel caption with AI</button>}
  {pendingCaption&&<p>Resuming with the original caption.</p>}
  {canSchedule&&<label>Reel release<select disabled={blocked||review} value={scheduled?'schedule':'now'} onChange={e=>{setReelTime(e.target.value==='now'?null:'');accept(false)}}>
   <option value="now">Public now</option><option value="schedule">Schedule with Zernio</option></select></label>}
  {scheduled&&<label>Reel time · {Intl.DateTimeFormat().resolvedOptions().timeZone}<input type="datetime-local" disabled={blocked||review} value={reelTime} onChange={e=>{setReelTime(e.target.value);accept(false)}}/>{!future&&<small>Choose a time at least one minute ahead.</small>}</label>}
  <InstagramConsent checked={consent} change={accept} disabled={blocked||review||!future} scheduled={scheduled}/></>}
- {d&&(yt||!ig)&&<>
- <h3>YouTube package</h3>
- {d.cover&&<a href={cover} download="thumbnail.jpg"><img className="cover" src={cover} alt="Download thumbnail"/></a>}
+ {d&&!review&&(yt||!ig)&&<>
+ <h3>{media?.youtube||'YouTube'} package</h3>
+ {cover&&!portrait&&<a href={cover} download="thumbnail.jpg"><img className="cover" src={cover} alt="Download thumbnail"/></a>}
+ {media?.short&&d.cover&&!d.analysis?.format&&<p className="notice">Your original SEO copy is preserved. {!cover&&'Save for a portrait cover. '}Regenerating replaces the copy with a Shorts draft.</p>}
 
  {!p.started&&!review&&<button className="outline" disabled={blocked} onClick={()=>run('package')}><RefreshCw/> {d.cover?'Regenerate SEO package':'Generate SEO package'}</button>}
- <p>Your agent drafts ten titles. With yt-package installed, the studio scores them against the thumbnail and shows the top three. Scores use English patterns.</p>
+ <p>{media?.short?'Shorts drafts use a brief hook and a compact description without chapters.':'Long-form drafts include searchable titles and chapters where the timing allows.'} Generating a new package uses your agent. Saving a frame does not.</p>
  {d.analysis&&<p className="notice">{d.analysis.skills.join(' · ')}{d.analysis.chapters!=null&&' · '+d.analysis.chapters+' chapter markers in draft'}
  {d.title===p.draft.title&&d.description===p.draft.description&&d.analysis.checks?.length>0&&<><br/>Exact query matches in the title and opening lines · {d.analysis.checks.map(x=>(x.matched?'✓ ':'– ')+x.query).join(' · ')}</>}</p>}
  <fieldset disabled={blocked||p.started||review}>
@@ -333,10 +409,9 @@ function Publisher({close,job,archive,restore,locked}){
  <label>Title · {d.title.length}/100<input maxLength={100} {...field('title')}/></label>
  <label>Description<textarea rows={6} {...field('description')}/></label>
  <label>Tags · comma separated<textarea {...field('tags')}/></label>
- <div className="pair"><label>Thumbnail headline<input maxLength={48} {...field('headline')}/></label>
- <label>Artwork<select value={d.scene} onChange={e=>change('scene',Number(e.target.value))}>{job.episode.scenes.map((s,i)=><option key={i} value={i}>{s.chapter}</option>)}</select></label></div>
- <label className="line"><input type="checkbox" checked={!!d.skipCover} onChange={e=>change('skipCover',e.target.checked)}/> Keep YouTube’s thumbnail instead</label>
- {job.format==='9x16'&&<p>For Shorts, YouTube may use a frame from the video instead of the custom thumbnail.</p>}
+ {!portrait&&<div className="pair"><label>Thumbnail headline<input maxLength={48} {...field('headline')}/></label>
+ <label>Artwork<select value={d.scene} onChange={e=>change('scene',Number(e.target.value))}>{job.episode.scenes.map((s,i)=><option key={i} value={i}>{s.chapter}</option>)}</select></label></div>}
+ {!media?.short&&<label className="line"><input type="checkbox" checked={!!d.skipCover} onChange={e=>change('skipCover',e.target.checked)}/> Keep YouTube’s thumbnail instead</label>}
  <div className="pair"><label>Category<select {...field('category')}><option value="27">Education</option><option value="22">People & Blogs</option><option value="25">News & Politics</option><option value="28">Science & Technology</option><option value="24">Entertainment</option></select></label>
  <label>Metadata language<select {...field('language')}><option value="hi">Hindi</option><option value="en-IN">English (India)</option><option value="en">English</option></select></label></div>
  <div className="pair"><label>Made for kids?<select {...field('kids')}><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></label>
@@ -344,7 +419,7 @@ function Publisher({close,job,archive,restore,locked}){
  <label>Visibility<select {...field('privacy')}><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public now</option><option value="schedule">Schedule public release</option></select></label>
  {d.privacy==='schedule'&&<label>Publish time · {Intl.DateTimeFormat().resolvedOptions().timeZone}<input type="datetime-local" {...field('when')}/></label>}
  </fieldset>
- {!p.started&&!review&&<button className="outline" disabled={blocked} onClick={()=>run('save')}><Check/> Save & render thumbnail</button>}
+ {!p.started&&!review&&<button className="outline" disabled={blocked} onClick={()=>run('save')}><Check/> {portrait?'Save package & portrait cover':'Save & render thumbnail'}</button>}
  </>}
  {!p?.ready&&<p className="notice">Export the MP4 before publishing.</p>}
  {p?.error&&<p className="error" role="alert">{p.error}</p>}
@@ -352,13 +427,13 @@ function Publisher({close,job,archive,restore,locked}){
  {job.critic?.blocked&&<><p className="error">Video Critic flagged this export</p>
  {job.critic.issues.filter(x=>x.blocking).map((x,i)=><p key={i}>{x.at}s · {x.message}</p>)}
  <label className="line"><input type="checkbox" checked={ack===id} onChange={ev=>acknowledge(ev.target.checked?id:'')}/> I reviewed these warnings and want to proceed manually</label></>}
- {p?.ready&&d&&targets.length>0&&<div className="footer multiReview">
+ {id&&<div className="footer multiReview">
  {review?<><div><strong>Confirm {targets.length} destination{targets.length===1?'':'s'}</strong>
  {targets.map(t=><p key={t.key}>{t.platform==='youtube'?label:scheduled?'Public Reel · '+new Date(reelTime).toLocaleString():'Public Reel now'} · {t.name} · {t.provider==='zernio'?'Zernio':'Direct'} · {t.id}</p>)}
- {yt&&<p>{d.title} {d.privacy==='schedule'&&new Date(d.when).toLocaleString()} · {d.skipCover?'Default thumbnail':'Custom thumbnail'}</p>}</div>
- <div className="row"><button onClick={()=>approve(false)}>Back</button><button className="primary" disabled={blocked||flagged} onClick={()=>run('publish')}><Send/> Confirm delivery</button></div></>:<>
- {yt&&!saved&&<p>Save your YouTube package before review.</p>}
- <button disabled={blocked||flagged||!future||(yt&&(!saved||!d.kids||!d.synthetic||(d.privacy==='schedule'&&!d.when)))||(ig&&(!consent||!reelText.trim()))} onClick={()=>approve(true)} className="primary">Review delivery</button></>}
+ {yt&&<p>{media.youtube} · {d.title} {d.privacy==='schedule'&&new Date(d.when).toLocaleString()} · {customThumbnail(media,d)?'Custom thumbnail':'YouTube frame'}</p>}</div>
+ <div className="row"><button onClick={()=>approve(false)}>Back</button><button className="primary" disabled={blocked||!!issue} onClick={()=>run('publish')}><Send/> {yt&&!ig?'Confirm · '+label:'Confirm delivery'}</button></div></>:<>
+ <p role="status">{issue||(yt?media.youtube+' · '+label:scheduled?'Scheduled Reel':'Public Reel now')}</p>
+ <button disabled={blocked||!!issue} onClick={ev=>{approve(true);const panel=ev.currentTarget.closest('.agency');panel?.scrollTo({top:0})}} className="primary"><Send/> Review &amp; publish</button></>}
  </div>}
  </Window>
 }
@@ -372,7 +447,7 @@ export function Agents({job,archive,restore,produce,locked,style}){
  return <>
  <div className="extras">
  <button onClick={()=>open('research')}><Mascot role="Researcher" active={!!data.working}/><div>Researcher<span>{data.working||data.error||(data.count?data.count+' pitches · '+(data.auto?'Daily':'Manual'):'Topic discovery')}</span></div><ChevronRight/></button>
- <button onClick={()=>open('publish')}><Mascot role="Publisher" active={!!data.publishing}/><div>Publisher<span>{data.publishing||(job.movie?'Package MP4':'SEO & delivery')}</span></div><ChevronRight/></button>
+ <button onClick={()=>open('publish')}><Mascot role="Publisher" active={!!data.publishing}/><div>Publisher<span>{data.publishing||(job.movie?'Publish video':'SEO & delivery')}</span></div><ChevronRight/></button>
  </div>
  {which==='research'&&<Research style={style} close={close} locked={locked} produce={idea=>{close();produce(idea)}}/>}
  {which==='publish'&&<Publisher key={job.id} close={close} job={job} archive={archive} restore={restore} locked={locked}/>}

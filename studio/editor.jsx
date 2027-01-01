@@ -24,6 +24,7 @@ const hintsByRole={
 const choices=(arr)=>arr.map(name=><option key={name}>{name}</option>);
 const chatOnly=['Researcher','Publisher'];
 const pretty=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+import {FrameMarkup} from './FrameMarkup';
 export function Editor({job,api,archive,catalogue,session,update,preview,compare,close,commit,visit,voices,loadVoice,voice,selectVoice}){
  const {index,role,tab,whole,busy}=session;
  const e=job.episode,s=e.scenes[index];
@@ -64,7 +65,7 @@ export function Editor({job,api,archive,catalogue,session,update,preview,compare
   try{
    const r=await api('/revise',{op:'preview',id:job.id,role,scope:action==='manual'?index+1:scope,style,voice,allowSpeech:paid,action,...params});
    if(r.messages)chat(r.messages);
-   if(r.token)patch({preview:r,before:false,busy:false});
+   if(r.token)patch({preview:r,before:false,busy:false,mark:null});
    else patch({busy:false});
   }catch(err){
    if(isChat)write(params.message);
@@ -106,6 +107,7 @@ export function Editor({job,api,archive,catalogue,session,update,preview,compare
  <p className="error">{error}</p>
  <div className="row revFoot"><button className="outline" disabled={busy} onClick={()=>finish('discard')}>Reject</button><button className="primary" disabled={busy} onClick={()=>finish('accept')}><Check/> Accept revision</button></div></>:<>
  <div className="tabs">{['Chat','Scene','Versions'].map((name,i)=>{const Icon=[MessagesSquare,SlidersHorizontal,History][i];return <button key={name} className={tab===name?'on':''} disabled={busy} onClick={()=>patch({tab:name,whole:name==='Scene'?false:chatOnly.includes(role)||whole})}><Icon/>{name}</button>})}</div>
+ {session.mark&&<FrameMarkup source={session.mark} busy={busy} error={error} progress={progress} close={()=>patch({mark:null})} submit={(text,mark)=>send('manual',{changes:[change('redraw',text)],mark})}/>}
  <fieldset disabled={busy} className="revForm">
  {tab!=='Versions'&&<div className="revScope">
  <select aria-label="Editing scope" value={tab==='Scene'?index+1:scope} onChange={ev=>+ev.target.value?go(+ev.target.value-1):patch({whole:true})}>
@@ -118,13 +120,12 @@ export function Editor({job,api,archive,catalogue,session,update,preview,compare
  {role==='Art director'&&<div className="directorSwitch"><span>Visual changes only</span><button onClick={()=>patch({role:'Director'})}>Switch to Director <ChevronRight size={14}/></button></div>}
  <div className="revScroll" role="log" aria-label="Agent conversation">
  {!thread.length&&!outgoing&&<div className="intro"><Mascot role={role}/><strong>{role}</strong><p>{role==='Director'?'I can coordinate script, art, sound, timing and publishing changes. Choose a scene or the whole video.':role==='Researcher'?'Ask about recent scan results or enter an optional live YouTube search below.':role==='Publisher'?'Edit your YouTube draft. Review and render the thumbnail in Publisher after accepting.':'Ask a question or describe a change. You can preview it before saving.'}</p><button className="example" onClick={()=>write(hintsByRole[role])}>{hintsByRole[role]}</button></div>}
- {thread.map((m,i)=><div key={i}><p className="bubble">{m.message}</p><strong>{m.role}</strong><p>{m.reply}</p></div>)}
+ {thread.map((m,i)=><div key={i}><p className="bubble" dir="auto">{m.message}</p><strong>{m.role}</strong><p dir="auto">{m.reply}</p>
+ {m.beat&&<details><summary>Shot {m.shot}</summary><p dir="auto">{m.beat}</p></details>}</div>)}
  {outgoing&&<div>
-  <p className="bubble">{outgoing.text}</p>
+  <p className="bubble" dir="auto">{outgoing.text}</p>
   <strong>{role}</strong>
-  <p role="status">{outgoing.received?
-   <>Got it. I’m reviewing {scope?'scene '+scope:'the whole video'}{role==='Art director'?' for your visual changes':''}. {['Researcher','Quality check','Video Critic'].includes(role)?'I’ll share my findings here.':'I’ll show you any changes before saving.'}</>:
-   'Sending your message…'}</p>
+  <p role="status" aria-label={outgoing.received?'Reviewing request':'Sending message'}><LoaderCircle className="spin"/></p>
  </div>}
  <div ref={bottom}/>
  </div>

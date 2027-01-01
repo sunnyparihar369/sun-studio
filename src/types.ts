@@ -88,7 +88,7 @@ export type HeroCalloutSceneData = {
 export type BaseScene = {
   style?: string;
   lipSync?: {file:string;offset:number;duration:number;cues:{start:number;end:number;value:string}[]};
-  motionCode?: {assets?:string[];spatial?:boolean;speakers?:boolean;hash:string; frames:number; code:string; review:string; attempt:number; changed:number};
+  motionCode?: {renderMode?:string;analysis?:{audit?:{cutFrames?:number[]}};assets?:string[];models?:string[];spatial?:boolean;speakers?:boolean;hash:string; frames:number; code:string; review:string; attempt:number; changed:number};
   film?: {
     set: string; action: string; light: string; camera: string;
     backdrop: string; foreground: string; number: number; beat: string;

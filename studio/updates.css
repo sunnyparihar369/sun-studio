@@ -1,0 +1,20 @@
+.studioHead .versionButton{display:flex;align-items:center;padding:0;border:0;background:none;position:relative;flex-shrink:0}
+.studioHead .versionButton svg{width:14px;color:var(--sub)}
+.versionButton i{width:7px;height:7px;border-radius:50%;background:var(--accent);position:absolute;right:0;top:1px}
+.updateNote,.versionDialog{color:var(--text);border:1px solid #42444c;background:#1c1d22;box-shadow:0 14px 50px #0007;border-radius:16px;padding:20px;font-size:14px;line-height:1.5}
+aside.updateNote{display:block;position:fixed;inset:auto 18px 18px auto;width:min(405px,calc(100vw - 36px));height:auto;max-height:65dvh;overflow:auto;z-index:75}
+.versionDialog{width:min(516px,94vw);margin:auto;max-height:90dvh}
+.versionDialog::backdrop{background:#080a10a8}
+.versionTitle,.versionActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.versionTitle{justify-content:space-between;font-size:18px}
+.versionActions{margin-top:14px}
+.versionActions small,.versionDialog p,.updateNote p{color:#bcbfcb;font-size:13px;margin:6px 0 12px}
+.versionActions button,.versionDialog label,.versionDialog a,.versionBusy{display:flex;gap:7px;align-items:center;font-size:13px}
+.versionDialog label{cursor:pointer;margin-top:22px}
+.versionDialog input{accent-color:var(--accent);width:16px;height:16px}
+.versionDialog h3{margin:24px 0 10px;font-size:16px}
+.versionNotes{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#131419;border-radius:9px;max-height:35dvh;overflow-y:auto;font-size:13px}
+.versionDialog a{color:var(--accent);margin:12px 0;text-decoration:none}
+.versionDialog .error{color:#ffaca3;overflow-wrap:anywhere}
+.versionBusy{flex-wrap:wrap;margin:20px 0;color:var(--accent)}
+.versionBusy p{width:100%}

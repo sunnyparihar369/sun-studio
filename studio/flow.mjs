@@ -1,6 +1,7 @@
 import {chooseDestinations} from './destinations.mjs';
 import {randomUUID} from 'node:crypto';
 import {specification} from './spec.mjs';
+import {directionIssue} from './art-direction.mjs';
 import {actions,cameras,sets,lights} from './film.mjs';
 import {editorialGuide} from './skills.mjs';
 import {check,think,object,str,report,scan,save} from './research.mjs';
@@ -63,7 +64,10 @@ export function copyForReview(e){
 }
 export function applyScript(e,art,changes,voice){
  check(short(changes?.title,100)&&changes?.lines?.length===e.scenes.length,'Enter a title and review every scene.');
- if(art)check(short(changes.direction,3500),'Enter art direction.');
+ if(art){
+  const issue=directionIssue(changes.direction);
+  check(!issue,issue);
+ }
  const next=e.scenes.map((s,i)=>{
   const {caption,spoken}=changes.lines[i];
   check(short(caption,750)&&(!voice||short(spoken,900)),'Check the text for scene '+(i+1));
@@ -75,7 +79,7 @@ export function applyScript(e,art,changes,voice){
   return cut;
  });
  e.title=changes.title.trim();e.scenes=next;
- if(art)art.direction=changes.direction;
+ if(art)art.direction=changes.direction.trim();
 }
 export function applyVisuals(e,changes){
  check(Array.isArray(changes?.labels)&&changes.labels.length===e.scenes.length,'Review all visuals.');

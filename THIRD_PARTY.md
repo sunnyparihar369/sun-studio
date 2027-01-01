@@ -1,5 +1,8 @@
 # Third-party notices
 
+- [rea-video](https://github.com/JuneYaooo/rea-video/tree/fc2879f92e7392311aa312bbba2fe5c1a7c30362) by JuneYaooo, copyright 2026. The original `shots.py` and `transitions.py` files in `scripts/vendor/rea_cuts` retain their [Apache-2.0 license](scripts/vendor/rea_cuts/LICENSE) and [NOTICE](scripts/vendor/rea_cuts/NOTICE). The local media adapter supplies constant-rate samples. No model weights or external agent skills are bundled.
+- [Bloodshot](https://github.com/anomalyco/bloodshot) is an optional external CLI, as is [yt-dlp](https://github.com/yt-dlp/yt-dlp). Their binaries are not bundled.
+
 The root MIT license covers the original Sun Studio code. Dependencies and external tools retain their own license terms. The lockfile records the resolved npm versions. See [the generated package inventory](docs/dependencies.csv) for the license metadata supplied by packages.
 
 - [Remotion 4.0.550](https://github.com/remotion-dev/remotion/blob/v4.0.550/LICENSE.md) has separate eligibility and licensing terms for the core, CLI and player. Review those terms for your use.

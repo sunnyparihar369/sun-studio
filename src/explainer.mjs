@@ -2,6 +2,7 @@
 import {overlapMetrics, TEXT_OVERLAP, OBSTACLE_OVERLAP} from './doorless/readcheck.mjs';
 
 export const finishes={
+ linen:[.93,0,1],rainstone:[.21,.16,1],brushed:[.32,.88,1],
  matte:[.72,0,1],steel:[.24,.86,1],enamel:[.23,.18,1],brass:[.28,.79,1],
  stone:[.78,.05,1],glass:[.15,.14,.29],paper:[.86,.02,1]
 };

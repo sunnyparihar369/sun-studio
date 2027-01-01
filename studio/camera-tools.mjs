@@ -47,7 +47,40 @@ const cinema=(()=>{
   const seat=beat(at+(1-at)*(.08+.36*(1-u)),at+(1-at)*(.79+.17*(1-u)),t);
   return open*(1-seat);
  }
- return {rail,strike,pass,current,swim,separate};
+ // Continuous, seekable ballistic arcs with energy loss on each ground hit.
+ function bounce(height,elapsed=seconds,restitution=.55,gravity=9.81){
+  if(!(height>=0&&gravity>0&&restitution>=0&&restitution<1))throw Error('Invalid bounce parameters');
+  const first=Math.sqrt(2*height/gravity);
+  if(elapsed<=0)return height;
+  if(elapsed<first)return height-gravity*elapsed*elapsed/2;
+  let dt=elapsed-first,flight=2*first*restitution;
+  for(let j=0;j<96&&flight>.0001;j++){
+   if(dt<flight)return Math.max(0,gravity*.5*dt*(flight-dt));
+   dt-=flight;flight*=restitution;
+  }
+  return 0;
+ }
+ function hinge(root,target,a,b,side=1){
+  if(!(a>0&&b>0))throw Error('Limb lengths must be positive');
+  const [x,y]=root,dx=target[0]-x,dy=target[1]-y,r=Math.hypot(dx,dy);
+  const d=Math.max(.00001,Math.abs(a-b),Math.min(r,a+b));
+  const u=r?dx/r:1,v=r?dy/r:0,l=(a*a-b*b+d*d)/(2*d);
+  const h=Math.sqrt(Math.max(0,a*a-l*l))*(side<0?-1:1);
+  return {joint:[x+l*u-h*v,y+l*v+h*u],tip:[x+u*d,y+v*d],reachable:Math.abs(d-r)<.0001};
+ }
+ function lens(target,mm=50,size=2.5,azimuth=0,elevation=.1){
+  if(!(mm>=12&&mm<=96&&size>0))throw Error('Use a 12 to 96 mm lens and positive frame height.');
+  const distance=mm*size/24,arm=cos(elevation)*distance;
+  camera(target[0]+arm*sin(azimuth),target[1]+distance*sin(elevation),target[2]+arm*cos(azimuth),...target,360*Math.atan(12/mm)/PI);
+ }
+ function lightRig(angle=.7,power=2.2,ratio=4,warm='#ffe4bf',cool='#b7d8ff'){
+  if(!(ratio>=1&&power>0&&power<=40))throw Error('Use a key to fill ratio >= 1 and power up to 40');
+  const x=sin(angle)*5,z=cos(angle)*5;
+  light(x,5,z,warm,power,'sun');
+  light(-x,2,z,cool,power/ratio,'sun');
+  light(-x,4,-z,cool,power*.7,'sun');
+ }
+ return {rail,strike,pass,current,swim,separate,bounce,hinge,lens,lightRig};
 })();
 `;
 

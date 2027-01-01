@@ -15,6 +15,7 @@ const server = spawn(process.execPath, ['studio/server.mjs'], {
   env: {
     ...process.env,
     SUN_STUDIO_PORT: port,
+    SUN_STUDIO_NO_UPDATES: '1',
     PAISA_SKILLS_DIR: 'out/no-skills',
     LEMO_OPUSCAR_HOME: 'out/no-gallery',
   },
@@ -53,6 +54,29 @@ try {
   assert.equal(page.url(), url + '/');
   await page.locator('.studioHead').waitFor();
   assert.equal(await page.title(), 'Sun Studio');
+  const team = page.locator('.crew .jobs .agent');
+  const artists = ['Illustrator', 'Creative Animator'];
+  const labels = await team.locator('strong').allTextContents();
+  assert.deepEqual(labels.slice(2, 5), [...artists, 'Voice artist']);
+  assert.equal(new Set(labels).size, labels.length);
+  // A turning status icon must never add a horizontal scrollbar and resize the rows.
+  const checkAgentLayout = async () => {
+    const result = await page.locator('.crew .jobs').evaluate(async jobs => {
+      await document.fonts.ready;
+      const rows = [...jobs.querySelectorAll('.agent')];
+      const icon = rows[1].querySelector(':scope > svg');
+      const tops = () => rows.map(row => row.getBoundingClientRect().top);
+      const before = tops();
+      icon.style.transform = 'rotate(45deg)';
+      const after = tops();
+      const overflow = jobs.scrollWidth - jobs.clientWidth;
+      icon.style.removeProperty('transform');
+      return {before, after, overflow};
+    });
+    assert.equal(result.overflow, 0, 'Agent status icon overflow');
+    assert.deepEqual(result.after, result.before, 'Agent rows moved as the status icon rotated');
+  };
+  await checkAgentLayout();
   assert.equal(await page.locator('.studioHead .brand').textContent(), 'Sun Studio');
   assert.equal((await (await fetch(url + '/ready')).json()).app, 'sun-studio');
   const mark = page.locator('.studioHead .brand img');
@@ -131,7 +155,10 @@ try {
   for (const tab of ['Styles', 'Team', 'Preview']) {
     await page.locator('.workspaceNav').getByRole('button', { name: tab }).click();
     await page.locator('main[data-workspace="' + tab + '"]').waitFor();
-    if (tab === 'Team') await inspectTeam();
+    if (tab === 'Team') {
+      await checkAgentLayout();
+      await inspectTeam();
+    }
   }
   await page.setViewportSize({ width: 1440, height: 930 });
   // Verify the local API with no external provider or publishing account.
@@ -205,6 +232,11 @@ try {
     await page.getByTitle('Pause', { exact: true }).click();
     await page.getByTitle('Previous shot').click();
     await page.locator('.lanes').press('ArrowRight');
+    for (const role of artists) {
+      await team.filter({hasText:role}).click();
+      assert.equal(await page.getByLabel('Chat with agent').inputValue(), role);
+      await page.getByTitle('Close editor').click();
+    }
     await page.locator('.editLaunch').click();
     for (const {role, src} of cast) {
       await page.getByLabel('Chat with agent').selectOption(role);

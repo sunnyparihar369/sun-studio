@@ -75,6 +75,14 @@ export async function finishMeta(q){
  finally{pending=null}
  return notice;
 }
+export async function instagramName(id){
+ const a=accounts().find(item=>item.id===id);
+ check(a,'Reconnect the selected Instagram account.');
+ const page=await graph(vault(a.token,true),a.pageId,{fields:'name,instagram_business_account{id,username}'});
+ const ig=page.instagram_business_account;
+ check(ig?.id===id&&ig.username,'Check your Instagram connection.');
+ return {name:'@'+ig.username,handle:page.name||a.page};
+}
 export async function instagramToken(id){
  const a=accounts().find(item=>item.id===id);
  check(a,'Reconnect the selected Instagram account.');

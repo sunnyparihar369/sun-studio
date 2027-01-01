@@ -103,7 +103,7 @@ function AppSetup({platform,back,submit,redirect,pending}){
 export function Channels({call,initial,change,disabled}){
  const [a,set]=useState(),[setup,show]=useState(''),[busy,wait]=useState(false),[err,warn]=useState(''),[client,choose]=useState(''),[note,tell]=useState(''),[remove,ask]=useState('');
  const apply=data=>{set(data);change?.(data)};
- const refresh=()=>call('account').then(apply).catch(e=>warn(e.message));
+ const refresh=()=>call('account',{refreshNames:true}).then(apply).catch(e=>warn(e.message));
  useEffect(()=>{refresh()},[]);
  const waiting=a?.waiting||a?.meta.waiting;
  useEffect(()=>{if(waiting){const t=setInterval(refresh,1600);return ()=>clearInterval(t)}},[!!waiting]);
